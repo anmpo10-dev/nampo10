@@ -8,6 +8,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#4F46E5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="하루 한 문장 365" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="하루 한 문장! 365일 3개국어 누적 복습 회화" />
   <meta property="og:description" content="영어·일본어·중국어 일상+여행 하루 한 문장 선택형 누적 복습 앱" />
@@ -80,8 +84,8 @@
           </div>
         </div>
 
-        <!-- 현재 선택 언어 연속일 & 별점 & 효과음 -->
-        <div class="flex items-center gap-1.5">
+        <!-- 현재 선택 언어 연속일 & 별점 & 효과음 & 공유 & 설치 -->
+        <div class="flex flex-wrap items-center justify-end gap-1.5">
           <div class="flex items-center gap-0.5 bg-white/20 backdrop-blur-sm px-2.5 py-1 rounded-full text-[11px] font-extrabold" title="현재 언어 연속 완료일">
             <span>🔥</span><span id="streak-count">0</span><span>일</span>
           </div>
@@ -94,6 +98,9 @@
           <button id="share-btn" onclick="shareApp()" class="h-7 px-2.5 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 flex items-center justify-center gap-1 text-[11px] font-extrabold transition" title="앱 링크 공유하기" aria-label="앱 공유하기">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
             <span>공유</span>
+          </button>
+          <button id="install-btn" onclick="installApp()" class="h-7 px-2.5 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 flex items-center justify-center gap-1 text-[11px] font-extrabold transition" title="📲 홈 화면에 앱 설치" aria-label="📲 홈 화면에 앱 설치">
+            <span aria-hidden="true">📲</span><span>설치</span>
           </button>
         </div>
       </div>
@@ -663,6 +670,21 @@
           <button onclick="closeResetConfirm()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">취소</button>
           <button onclick="executeResetConfirm()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs">초기화 실행</button>
         </div>
+      </div>
+    </div>
+
+    <!-- ==================== 홈 화면에 앱 설치 안내 모달 ==================== -->
+    <div id="install-modal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl animate-slide-up space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-black text-slate-900">📲 홈 화면에 앱 설치</h3>
+          <button onclick="closeInstallModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-black text-sm flex items-center justify-center" aria-label="닫기">✕</button>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">홈 화면에 추가하면 앱처럼 아이콘을 눌러 바로 열 수 있어요. 공유 링크를 받은 분도 아래 방법으로 간단히 설치할 수 있어요.</p>
+        <div id="install-guide" class="space-y-2"></div>
+        <button id="install-modal-prompt-btn" onclick="promptInstallFromModal()" class="hidden w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-black text-xs shadow-sm transition">
+          📲 홈 화면에 앱 설치
+        </button>
       </div>
     </div>
 
@@ -1882,6 +1904,135 @@
       } else {
         showToast('링크를 복사하지 못했어요. 주소창의 주소를 복사해 공유해 주세요.', 2600);
       }
+    }
+
+    // =========================================================================
+    // 홈 화면에 앱 설치 (PWA)
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function isStandaloneMode() {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    }
+
+    function detectInstallEnv() {
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+      const isSamsung = /SamsungBrowser/i.test(ua);
+      const isChrome = /Chrome|CriOS/i.test(ua) && !isSamsung && !/Edg|OPR/i.test(ua);
+      const isKakao = /KAKAOTALK/i.test(ua);
+      const isNaver = /NAVER|Naver/i.test(ua);
+      const isDaum = /DaumApps/i.test(ua);
+      const isLine = /Line\//i.test(ua);
+      const isFB = /FBAN|FBAV|Instagram/i.test(ua);
+      const isWebView = isAndroid && /\bwv\b/i.test(ua);
+      const isInApp = isKakao || isNaver || isDaum || isLine || isFB || isWebView;
+      return { ua, isIOS, isAndroid, isSamsung, isChrome, isKakao, isNaver, isDaum, isLine, isFB, isInApp };
+    }
+
+    function buildInstallGuide() {
+      const env = detectInstallEnv();
+      const cards = [];
+
+      if (env.isInApp) {
+        const appName = env.isKakao ? '카톡' : env.isNaver ? '네이버' : env.isDaum ? '다음' : env.isLine ? '라인' : env.isFB ? 'SNS' : '앱';
+        cards.push(`
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5">
+            <p class="text-xs font-black text-amber-950">💬 ${appName} 인앱 브라우저예요</p>
+            <p class="text-[11px] text-amber-900 leading-relaxed mt-1">오른쪽 위 ⋯ 또는 메뉴에서 <b>'다른 브라우저로 열기'</b>를 눌러 주세요.<br>크롬·사파리에서 열린 페이지에서 <b>📲 설치</b> 버튼을 다시 누르면 바로 설치돼요.</p>
+          </div>`);
+      }
+
+      const chromeCard = `
+        <div class="rounded-2xl bg-indigo-50/70 border border-indigo-100 p-3.5" data-guide="chrome">
+          <p class="text-xs font-black text-indigo-900">🌐 크롬(안드로이드) · 엣지</p>
+          <p class="text-[11px] text-slate-700 leading-relaxed mt-1">오른쪽 위 <b>⋮</b> 메뉴를 누르고 <b>'앱 설치'</b> 또는 <b>'홈 화면에 추가'</b>를 선택해요.<br>한 번 설치하면 홈 화면 아이콘으로 바로 열려요.</p>
+        </div>`;
+      const samsungCard = `
+        <div class="rounded-2xl bg-sky-50/70 border border-sky-100 p-3.5" data-guide="samsung">
+          <p class="text-xs font-black text-sky-900">🌐 삼성 인터넷</p>
+          <p class="text-[11px] text-slate-700 leading-relaxed mt-1">오른쪽 아래 <b>≡</b> 메뉴를 누르고 <b>'현재 페이지 추가'</b> → <b>'홈 화면'</b>을 눌러요.</p>
+        </div>`;
+      const safariCard = `
+        <div class="rounded-2xl bg-rose-50/70 border border-rose-100 p-3.5" data-guide="safari">
+          <p class="text-xs font-black text-rose-900">🧭 아이폰 사파리</p>
+          <p class="text-[11px] text-slate-700 leading-relaxed mt-1">아래쪽 <b>공유 버튼(⬆️)</b>을 누르고 <b>'홈 화면에 추가'</b> → <b>'추가'</b>를 눌러요.</p>
+        </div>`;
+
+      if (env.isIOS) {
+        cards.push(safariCard, chromeCard);
+      } else if (env.isSamsung) {
+        cards.push(samsungCard, chromeCard);
+      } else if (env.isAndroid) {
+        cards.push(chromeCard, samsungCard);
+      } else {
+        cards.push(chromeCard, safariCard, samsungCard);
+      }
+      return cards.join('');
+    }
+
+    function openInstallModal() {
+      const guide = document.getElementById('install-guide');
+      if (guide) guide.innerHTML = buildInstallGuide();
+      const promptBtn = document.getElementById('install-modal-prompt-btn');
+      if (promptBtn) promptBtn.classList.toggle('hidden', !deferredInstallPrompt);
+      document.getElementById('install-modal')?.classList.remove('hidden');
+    }
+
+    function closeInstallModal() {
+      document.getElementById('install-modal')?.classList.add('hidden');
+    }
+
+    async function installApp() {
+      if (isStandaloneMode()) {
+        showToast('이미 앱처럼 홈 화면에서 실행 중이에요! 🎉', 2200);
+        return;
+      }
+      if (deferredInstallPrompt) {
+        await promptInstallFromModal();
+        return;
+      }
+      openInstallModal();
+    }
+
+    async function promptInstallFromModal() {
+      if (!deferredInstallPrompt) {
+        openInstallModal();
+        return;
+      }
+      const promptEvent = deferredInstallPrompt;
+      try {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          closeInstallModal();
+        } else {
+          showToast('설치를 취소했어요. 나중에 언제든 다시 설치할 수 있어요.', 2200);
+        }
+      } catch (err) {
+        deferredInstallPrompt = null;
+        openInstallModal();
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      closeInstallModal();
+      showToast('📲 홈 화면에 앱을 설치했어요! 이제 아이콘으로 바로 열 수 있어요.', 2400);
+    });
+
+    // 서비스 워커 등록 (안드로이드 크롬 등 홈 화면 설치 지원)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
 
     // TTS 발음 듣기
@@ -3230,6 +3381,9 @@
     });
     document.getElementById('confirm-modal')?.addEventListener('click', (e) => {
       if (e.target.id === 'confirm-modal') closeResetConfirm();
+    });
+    document.getElementById('install-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'install-modal') closeInstallModal();
     });
 
     // 브라우저 음성 목록 사전 로드 및 앱 초기화
