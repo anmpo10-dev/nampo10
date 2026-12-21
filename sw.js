@@ -1,5 +1,5 @@
 // 하루 한 문장 365! 서비스 워커 (홈 화면 앱 설치 + 오프라인 대비 캐시)
-const CACHE_NAME = 'daily-365-lang-v1';
+const CACHE_NAME = 'daily-365-lang-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',
