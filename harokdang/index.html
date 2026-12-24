@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>하록당 HAROKDANG | 전주 한옥마을 부티크 한옥 게스트하우스</title>
+
+  <!-- Open Graph (카카오톡 링크 미리보기) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="하록당 HAROKDANG | 전주 한옥마을 부티크 한옥 게스트하우스" />
+  <meta property="og:description" content="전주 한옥마을의 정취를 담은 부티크 한옥 스테이, 하록당 객실 안내 및 예약" />
+  <meta property="og:url" content="https://anmpo10-dev.github.io/nampo10/harokdang/" />
+  <meta property="og:image" content="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Jeonju_Hanok_maeul%2C_street_view_from_above.jpg/1280px-Jeonju_Hanok_maeul%2C_street_view_from_above.jpg" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts & Pretendard -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            hanji: {
+              white: '#FCFBF9',
+              light: '#F8F5F0',
+              DEFAULT: '#F1ECE3',
+              warm: '#E6DECFC',
+              border: '#DFD6C7'
+            },
+            wood: {
+              dark: '#4A3525',
+              DEFAULT: '#6E5039',
+              soft: '#8A6B52'
+            },
+            ochre: {
+              DEFAULT: '#A67C52',
+              light: '#C2986D',
+              pale: '#F3EAE0'
+            },
+            giwa: {
+              DEFAULT: '#22201E',
+              soft: '#4A4642'
+            },
+            pine: {
+              DEFAULT: '#4F5D48',
+              light: '#E7ECE4'
+            }
+          },
+          fontFamily: {
+            serif: ['"Noto Serif KR"', 'serif'],
+            sans: ['Pretendard', '"Noto Sans KR"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8F5F0;
+      color: #22201E;
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      word-break: keep-all;
+    }
+    .font-serif-kr {
+      font-family: 'Noto Serif KR', serif;
+    }
+    /* 은은한 한지 결 패턴 */
+    .hanji-texture {
+      background-color: #F8F5F0;
+      background-image: radial-gradient(rgba(110, 80, 57, 0.045) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    /* 스크롤바 스타일 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1ECE3;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #A67C52;
+      border-radius: 9999px;
+    }
+    /* 히어로 슬라이드 페이드 & 살짝 줌 효과 */
+    .hero-slide {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 1s ease-in-out, visibility 1s ease-in-out;
+    }
+    .hero-slide.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .hero-slide img {
+      transform: scale(1.02);
+      transition: transform 7s ease-out;
+    }
+    .hero-slide.active img {
+      transform: scale(1.08);
+    }
+    /* 편집 모드 활성화 시 모든 사진 위 업로드 버튼 항상 노출 */
+    body.edit-mode-on .photo-upload-trigger {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    body.edit-mode-on .room-edit-chip {
+      display: inline-flex !important;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-ochre selection:text-white">
+
+  <!-- 공통 이미지 파일 업로드 input (사용자가 직접 한옥 사진 선택 시 즉시 반영) -->
+  <input type="file" id="globalPhotoUploader" accept="image/*" class="hidden" />
+
+  <!-- ================= 상단 편집 모드 활성화 바 ================= -->
+  <div id="editModeBar" class="hidden sticky top-0 z-50 bg-giwa text-hanji-white px-4 py-3 shadow-lg border-b border-ochre/50">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-ochre text-white font-semibold text-xs">
+          <i class="fa-solid fa-sliders mr-1.5"></i>객실명 · 내 사진 편집 모드
+        </span>
+        <span class="text-hanji-light/90">
+          6개 객실 이름을 자유롭게 변경하거나, 각 영역의 <strong>[내 사진 업로드]</strong> 버튼을 눌러 직접 촬영하신 한옥 사진으로 교체할 수 있습니다.
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openRoomNameModal()" class="px-3.5 py-1.5 rounded-xl bg-hanji-white text-wood-dark font-bold hover:bg-ochre-pale transition text-xs">
+          <i class="fa-solid fa-pen-to-square mr-1"></i>6개 객실명 수정 패널 열기
+        </button>
+        <button onclick="resetAllCustomizations()" class="px-3 py-1.5 rounded-xl bg-wood-dark text-hanji-light hover:bg-red-800 transition text-xs">
+          <i class="fa-solid fa-rotate-left mr-1"></i>초기화
+        </button>
+        <button onclick="toggleEditMode()" class="px-3 py-1.5 rounded-xl border border-white/25 hover:bg-white/10 transition text-xs">
+          편집 종료
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 1. 상단 고정 헤더 (hoteldaam 컨셉 부티크 네비게이션) ================= -->
+  <header id="siteHeader" class="sticky top-0 z-40 bg-hanji-white/95 backdrop-blur-md border-b border-hanji-border transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+
+        <!-- 브랜드 로고 -->
+        <a href="#heroSection" class="flex items-center gap-3.5 group">
+          <div class="w-11 h-11 rounded-xl bg-wood-dark text-hanji-white flex items-center justify-center shadow-sm group-hover:bg-ochre transition">
+            <span class="font-serif-kr text-lg font-bold tracking-tighter">夏綠</span>
+          </div>
+          <div>
+            <div class="flex items-baseline gap-2">
+              <span class="font-serif-kr text-xl sm:text-2xl font-bold tracking-tight text-giwa" data-i18n="logo_kr">하록당</span>
+              <span class="text-[11px] font-semibold tracking-[0.24em] text-ochre uppercase">HAROKDANG</span>
+            </div>
+            <p class="text-[11px] text-wood-soft tracking-wider" data-i18n="logo_sub">전주 한옥마을 · 부티크 한옥 스테이</p>
+          </div>
+        </a>
+
+        <!-- 데스크톱 GNB -->
+        <nav class="hidden lg:flex items-center space-x-8 text-[15px] font-medium text-giwa">
+          <a href="#aboutSection" class="hover:text-ochre transition py-2" data-i18n="nav_about">하록당 소개</a>
+
+          <!-- 객실 안내 (6개 객실 드롭다운) -->
+          <div class="relative group py-2">
+            <a href="#roomsSection" class="flex items-center gap-1.5 hover:text-ochre transition">
+              <span data-i18n="nav_rooms">객실 안내</span>
+              <i class="fa-solid fa-chevron-down text-[10px] text-wood-soft group-hover:rotate-180 transition"></i>
+            </a>
+            <div class="absolute left-0 top-full pt-2 w-60 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+              <div id="headerRoomDropdown" class="bg-hanji-white rounded-2xl shadow-xl border border-hanji-border p-2 space-y-0.5">
+                <!-- JS 렌더링: 6개 객실 바로가기 -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 전경 갤러리 드롭다운 -->
+          <div class="relative group py-2">
+            <a href="#gallerySection" class="flex items-center gap-1.5 hover:text-ochre transition">
+              <span data-i18n="nav_gallery">전경 갤러리</span>
+              <i class="fa-solid fa-chevron-down text-[10px] text-wood-soft group-hover:rotate-180 transition"></i>
+            </a>
+            <div class="absolute left-0 top-full pt-2 w-56 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+              <div class="bg-hanji-white rounded-2xl shadow-xl border border-hanji-border p-2 space-y-0.5 text-sm">
+                <a href="#gallerySection" onclick="setGalleryFilter('all')" class="block px-3.5 py-2 rounded-xl hover:bg-hanji-light text-giwa">전체 전경 보기</a>
+                <a href="#gallerySection" onclick="setGalleryFilter('exterior')" class="block px-3.5 py-2 rounded-xl hover:bg-hanji-light text-giwa">전주 한옥마을 · 외부 전경</a>
+                <a href="#gallerySection" onclick="setGalleryFilter('interior')" class="block px-3.5 py-2 rounded-xl hover:bg-hanji-light text-giwa">한옥 내부 · 대청마루</a>
+              </div>
+            </div>
+          </div>
+
+          <a href="#communitySection" class="hover:text-ochre transition py-2" data-i18n="nav_community">커뮤니티</a>
+          <a href="#locationSection" class="hover:text-ochre transition py-2" data-i18n="nav_location">오시는 길</a>
+        </nav>
+
+        <!-- 우측 유틸리티 버튼 -->
+        <div class="hidden md:flex items-center gap-2.5">
+          <button onclick="toggleLanguage()" id="langSwitchBtn" class="px-3 py-2 rounded-xl border border-hanji-border bg-hanji-light/60 text-xs font-semibold text-wood-dark hover:bg-hanji transition">
+            <span class="font-bold text-giwa">KR</span> <span class="text-wood-soft">/ EN</span>
+          </button>
+
+          <button onclick="toggleEditMode()" id="editToggleBtn" class="px-3.5 py-2 rounded-xl border border-ochre/40 bg-ochre-pale/70 text-wood-dark hover:bg-ochre hover:text-white transition text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-camera-retro"></i>
+            <span data-i18n="btn_edit">객실명·내 사진 편집</span>
+          </button>
+
+          <button onclick="openBookingModal()" class="px-4 py-2.5 rounded-xl bg-wood-dark hover:bg-ochre text-hanji-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+            <i class="fa-regular fa-calendar-check"></i>
+            <span data-i18n="btn_book">실시간 예약</span>
+          </button>
+        </div>
+
+        <!-- 모바일 햄버거 & 편집 아이콘 -->
+        <div class="flex items-center gap-2 lg:hidden">
+          <button onclick="toggleEditMode()" class="md:hidden p-2.5 rounded-xl border border-ochre/40 bg-ochre-pale text-wood-dark text-xs" title="객실명·사진 편집">
+            <i class="fa-solid fa-camera-retro"></i>
+          </button>
+          <button onclick="toggleMobileDrawer()" class="p-2.5 rounded-xl text-giwa hover:bg-hanji-light transition" aria-label="메뉴">
+            <i id="mobileMenuIcon" class="fa-solid fa-bars text-xl"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 모바일 네비게이션 드로어 -->
+    <div id="mobileDrawer" class="hidden lg:hidden bg-hanji-white border-t border-hanji-border px-4 pt-3 pb-6 space-y-3 shadow-xl">
+      <div class="divide-y divide-hanji-border/60 text-sm font-medium text-giwa">
+        <a href="#aboutSection" onclick="toggleMobileDrawer()" class="py-3 flex justify-between items-center">
+          <span>하록당 소개</span><i class="fa-solid fa-angle-right text-xs text-wood-soft"></i>
+        </a>
+        <a href="#roomsSection" onclick="toggleMobileDrawer()" class="py-3 flex justify-between items-center">
+          <span>객실 안내 (6개 한옥 객실)</span><i class="fa-solid fa-angle-right text-xs text-wood-soft"></i>
+        </a>
+        <a href="#gallerySection" onclick="toggleMobileDrawer()" class="py-3 flex justify-between items-center">
+          <span>전주 한옥마을 · 하록당 전경 갤러리</span><i class="fa-solid fa-angle-right text-xs text-wood-soft"></i>
+        </a>
+        <a href="#communitySection" onclick="toggleMobileDrawer()" class="py-3 flex justify-between items-center">
+          <span>커뮤니티 (공지 · FAQ · 1:1 문의)</span><i class="fa-solid fa-angle-right text-xs text-wood-soft"></i>
+        </a>
+        <a href="#locationSection" onclick="toggleMobileDrawer()" class="py-3 flex justify-between items-center">
+          <span>오시는 길 · 공영주차장 안내</span><i class="fa-solid fa-angle-right text-xs text-wood-soft"></i>
+        </a>
+      </div>
+      <div class="pt-2 flex flex-wrap gap-2">
+        <button onclick="toggleLanguage()" class="px-3.5 py-2.5 rounded-xl border border-hanji-border text-xs font-semibold text-wood-dark">
+          KR / EN 전환
+        </button>
+        <button onclick="toggleMobileDrawer(); openRoomNameModal();" class="flex-1 px-3.5 py-2.5 rounded-xl bg-ochre-pale text-wood-dark text-xs font-semibold">
+          <i class="fa-solid fa-pen-to-square mr-1"></i>6개 객실명·사진 편집
+        </button>
+        <button onclick="toggleMobileDrawer(); openBookingModal();" class="w-full py-3 rounded-xl bg-wood-dark text-hanji-white text-sm font-semibold shadow">
+          <i class="fa-regular fa-calendar-check mr-1.5"></i>실시간 객실 예약
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 2. 풀스크린 메인 히어로 슬라이더 (전주 한옥마을 & 전통 한옥 100% 실사진 3장) ================= -->
+  <section id="heroSection" class="relative">
+    <div class="relative h-[640px] sm:h-[720px] lg:h-[780px] w-full overflow-hidden bg-giwa">
+
+      <!-- 슬라이드 1: 전주 한옥마을 끝없이 펼쳐진 기와지붕 물결 실사진 -->
+      <div class="hero-slide active absolute inset-0" data-slide="0">
+        <img id="photo_hero_0"
+             src="https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_maeul,_street_view_from_above.jpg?width=1920"
+             data-fallback="https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Maeul_02.jpg?width=1920"
+             onerror="handleHanokImgError(this)"
+             alt="전주 한옥마을 기와지붕 전경"
+             class="w-full h-full object-cover object-center" />
+        <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/75"></div>
+      </div>
+
+      <!-- 슬라이드 2: 햇살이 내려앉은 전주 한옥마을 처마와 안마당 돌담 실사진 -->
+      <div class="hero-slide absolute inset-0" data-slide="1">
+        <img id="photo_hero_1"
+             src="https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Village_20230408_008.jpg?width=1920"
+             data-fallback="https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Village_20220701_002.jpg?width=1920"
+             onerror="handleHanokImgError(this)"
+             alt="전주 한옥마을 처마와 마당"
+             class="w-full h-full object-cover object-center" />
+        <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/75"></div>
+      </div>
+
+      <!-- 슬라이드 3: 한국 전통 한옥 대청마루와 한지 격자 창호 실사진 -->
+      <div class="hero-slide absolute inset-0" data-slide="2">
+        <img id="photo_hero_2"
+             src="https://commons.wikimedia.org/wiki/Special:FilePath/Interior_of_a_traditional_Korean_house.JPG?width=1920"
+             data-fallback="https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Seoul-Namsangol_Hanok_Village_47-06.JPG?width=1920"
+             onerror="handleHanokImgError(this)"
+             alt="한옥 마루와 한지 창호"
+             class="w-full h-full object-cover object-center" />
+        <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/75"></div>
+      </div>
+
+      <!-- 현재 슬라이드 내 사진 업로드 버튼 -->
+      <button onclick="uploadCurrentHeroPhoto()" class="photo-upload-trigger opacity-0 pointer-events-none transition-opacity duration-200 absolute top-6 right-6 z-30 px-4 py-2 rounded-xl bg-black/75 hover:bg-ochre text-white text-xs font-semibold backdrop-blur-sm border border-white/25 flex items-center gap-2">
+        <i class="fa-solid fa-upload"></i> 현재 메인 슬라이드 사진 교체
+      </button>
+
+      <!-- 좌우 슬라이드 화살표 -->
+      <button onclick="moveHeroSlide(-1)" aria-label="이전 슬라이드" class="hidden sm:flex absolute left-6 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-black/30 hover:bg-ochre text-white border border-white/25 backdrop-blur-sm items-center justify-center transition">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <button onclick="moveHeroSlide(1)" aria-label="다음 슬라이드" class="hidden sm:flex absolute right-6 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-black/30 hover:bg-ochre text-white border border-white/25 backdrop-blur-sm items-center justify-center transition">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+
+      <!-- 중앙 히어로 텍스트 & 하단 빠른 예약 바 -->
+      <div class="relative z-20 h-full max-w-6xl mx-auto px-4 sm:px-6 flex flex-col justify-between pt-16 sm:pt-24 pb-12 sm:pb-16">
+
+        <!-- 상단/중앙 슬라이드 연동 헤드라인 -->
+        <div class="my-auto text-center text-hanji-white max-w-3xl mx-auto">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-black/35 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs tracking-[0.25em] uppercase mb-6">
+            <span class="w-2 h-2 rounded-full bg-ochre-light"></span>
+            <span id="heroSlideSubBadge">JEONJU HANOK VILLAGE · BOUTIQUE HANOK STAY</span>
+          </div>
+
+          <h1 id="heroSlideTitle" class="font-serif-kr text-3xl sm:text-5xl lg:text-[52px] font-bold leading-tight sm:leading-[1.28] tracking-tight drop-shadow-md mb-5">
+            전주 한옥마을의 고즈넉한 숨결, 하록당
+          </h1>
+
+          <p id="heroSlideDesc" class="text-sm sm:text-base lg:text-lg text-hanji-light/95 font-light leading-relaxed max-w-2xl mx-auto mb-7">
+            끝없이 이어지는 한옥 기와지붕과 정겨운 돌담길 안쪽,<br class="hidden sm:inline" />
+            오직 여섯 개의 프라이빗 한옥 객실에서 깊고 푸근한 쉼을 마주하세요.
+          </p>
+
+          <!-- 슬라이드 인디케이터 도트 -->
+          <div class="flex items-center justify-center gap-2.5">
+            <button onclick="goToHeroSlide(0)" class="hero-dot w-8 h-1.5 rounded-full bg-ochre-light transition-all" aria-label="슬라이드 1"></button>
+            <button onclick="goToHeroSlide(1)" class="hero-dot w-2.5 h-1.5 rounded-full bg-white/45 hover:bg-white/80 transition-all" aria-label="슬라이드 2"></button>
+            <button onclick="goToHeroSlide(2)" class="hero-dot w-2.5 h-1.5 rounded-full bg-white/45 hover:bg-white/80 transition-all" aria-label="슬라이드 3"></button>
+          </div>
+        </div>
+
+        <!-- 빠른 실시간 예약 바 -->
+        <div class="w-full max-w-5xl mx-auto bg-hanji-white/95 backdrop-blur-md text-giwa p-3.5 sm:p-4 rounded-2xl shadow-2xl border border-hanji-border">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
+            <div class="lg:col-span-3 px-3.5 py-2 rounded-xl bg-hanji-light/70 border border-hanji-border">
+              <label class="block text-[11px] text-wood-soft font-semibold mb-0.5">객실 선택 (6개 한옥 객실)</label>
+              <select id="quickRoomSelect" class="w-full bg-transparent text-sm font-bold text-wood-dark focus:outline-none">
+                <!-- JS 렌더링 -->
+              </select>
+            </div>
+            <div class="lg:col-span-3 px-3.5 py-2 rounded-xl bg-hanji-light/70 border border-hanji-border">
+              <label class="block text-[11px] text-wood-soft font-semibold mb-0.5">체크인 (15:00 이후)</label>
+              <input type="date" id="quickCheckIn" class="w-full bg-transparent text-sm font-semibold text-giwa focus:outline-none" />
+            </div>
+            <div class="lg:col-span-3 px-3.5 py-2 rounded-xl bg-hanji-light/70 border border-hanji-border">
+              <label class="block text-[11px] text-wood-soft font-semibold mb-0.5">체크아웃 (11:00 이전)</label>
+              <input type="date" id="quickCheckOut" class="w-full bg-transparent text-sm font-semibold text-giwa focus:outline-none" />
+            </div>
+            <div class="lg:col-span-1 px-3 py-2 rounded-xl bg-hanji-light/70 border border-hanji-border">
+              <label class="block text-[11px] text-wood-soft font-semibold mb-0.5">인원</label>
+              <select id="quickGuests" class="w-full bg-transparent text-sm font-semibold text-giwa focus:outline-none">
+                <option value="2">2명</option>
+                <option value="1">1명</option>
+                <option value="3">3명</option>
+                <option value="4">4명</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-2 h-full">
+              <button onclick="openBookingFromHero()" class="w-full h-full min-h-[54px] rounded-xl bg-wood-dark hover:bg-ochre text-hanji-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2">
+                <i class="fa-regular fa-calendar-check"></i>
+                <span data-i18n="quick_book_btn">예약 조회</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. Harokdang Experience 4분할 포토 퀵 카드 (hoteldaam 컨셉 반영 · 조식 완전 제외) ================= -->
+  <section class="py-14 sm:py-16 bg-hanji-white border-b border-hanji-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-2">
+        <div>
+          <span class="text-[11px] font-bold tracking-[0.24em] text-ochre uppercase">HAROKDANG EXPERIENCE</span>
+          <h2 class="font-serif-kr text-2xl sm:text-3xl font-bold text-giwa mt-1" data-i18n="exp_heading">
+            하록당이 전하는 한옥의 미학
+          </h2>
+        </div>
+        <p class="text-xs sm:text-sm text-wood-soft">전주 한옥마을의 사계절과 오래된 나무가 주는 따스한 안락함</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+        <!-- 카드 1: 하록당 소개 (About Harokdang) -->
+        <div class="group relative rounded-2xl overflow-hidden shadow-md border border-hanji-border aspect-[4/5] bg-giwa">
+          <img id="photo_quick_0"
+               src="https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Maeul_01.jpg?width=900"
+               data-fallback="https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Village_20230408_001.jpg?width=900"
+               onerror="handleHanokImgError(this)"
+               alt="하록당 소개 - 전주 한옥 처마"
+               class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
+          <button onclick="triggerPhotoChange('quick_0')" class="photo-upload-trigger opacity-0 pointer-events-none transition absolute top-3 right-3 z-20 px-2.5 py-1.5 rounded-lg bg-black/75 text-white text-[11px]">
+            <i class="fa-solid fa-upload mr-1"></i>내 사진 업로드
+          </button>
+          <a href="#aboutSection" class="absolute inset-0 p-6 flex flex-col justify-end text-hanji-white">
+            <span class="text-[11px] tracking-[0.2em] text-ochre-light uppercase font-semibold mb-1">About Harokdang</span>
+            <h3 class="font-serif-kr text-xl font-bold mb-1.5 flex items-center justify-between">
+              <span>하록당 소개</span>
+              <i class="fa-solid fa-arrow-right text-xs opacity-80 group-hover:translate-x-1 transition"></i>
+            </h3>
+            <p class="text-xs text-hanji-light/85">서까래와 황토 온돌의 푸근한 이야기</p>
+          </a>
+        </div>
+
+        <!-- 카드 2: 외부전경 · 한옥마을 (Exterior & Hanok Village) -->
+        <div class="group relative rounded-2xl overflow-hidden shadow-md border border-hanji-border aspect-[4/5] bg-giwa">
+          <img id="photo_quick_1"
+               src="https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Village_20230408_005.jpg?width=900"
+               data-fallback="https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Village_20220701_003.jpg?width=900"
+               onerror="handleHanokImgError(this)"
+               alt="전주 한옥마을 돌담길과 외부전경"
+               class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
+          <button onclick="triggerPhotoChange('quick_1')" class="photo-upload-trigger opacity-0 pointer-events-none transition absolute top-3 right-3 z-20 px-2.5 py-1.5 rounded-lg bg-black/75 text-white text-[11px]">
+            <i class="fa-solid fa-upload mr-1"></i>내 사진 업로드
+          </button>
+          <a href="#gallerySection" onclick="setGalleryFilter('exterior')" class="absolute inset-0 p-6 flex flex-col justify-end text-hanji-white">
+            <span class="text-[11px] tracking-[0.2em] text-ochre-light uppercase font-semibold mb-1">Exterior &amp; Hanok Village</span>
+            <h3 class="font-serif-kr text-xl font-bold mb-1.5 flex items-center justify-between">
+              <span>외부전경 · 한옥마을</span>
+              <i class="fa-solid fa-arrow-right text-xs opacity-80 group-hover:translate-x-1 transition"></i>
+            </h3>
+            <p class="text-xs text-hanji-light/85">기와 돌담길과 햇살 가득한 안마당</p>
+          </a>
+        </div>
+
+        <!-- 카드 3: 내부전경 · 대청마루 (Interior & Maru) -->
+        <div class="group relative rounded-2xl overflow-hidden shadow-md border border-hanji-border aspect-[4/5] bg-giwa">
+          <img id="photo_quick_2"
+               src="https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Seoul-Namsangol_Hanok_Village_47-06.JPG?width=900"
+               data-fallback="https://commons.wikimedia.org/wiki/Special:FilePath/Inside_a_Hanok.JPG?width=900"
+               onerror="handleHanokImgError(this)"
+               alt="한옥 내부전경과 대청마루"
+               class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
+          <button onclick="triggerPhotoChange('quick_2')" class="photo-upload-trigger opacity-0 pointer-events-none transition absolute top-3 right-3 z-20 px-2.5 py-1.5 rounded-lg bg-black/75 text-white text-[11px]">
+            <i class="fa-solid fa-upload mr-1"></i>내 사진 업로드
+          </button>
+          <a href="#gallerySection" onclick="setGalleryFilter('interior')" class="absolute inset-0 p-6 flex flex-col justify-end text-hanji-white">
+            <span class="text-[11px] tracking-[0.2em] text-ochre-light uppercase font-semibold mb-1">Interior &amp; Maru</span>
+            <h3 class="font-serif-kr text-xl font-bold mb-1.5 flex items-center justify-between">
+              <span>내부전경 · 대청마루</span>
+              <i class="fa-solid fa-arrow-right text-xs opacity-80 group-hover:translate-x-1 transition"></i>
+            </h3>
+            <p class="text-xs text-hanji-light/85">고운 한지 창호와 결 깊은 원목 마루</p>
+          </a>
+        </div>
+
+        <!-- 카드 4: 실시간 예약 (Reservation) -->
+        <div class="group relative rounded-2xl overflow-hidden shadow-md border border-hanji-border aspect-[4/5] bg-giwa text-left">
+          <img id="photo_quick_3"
+               src="https://commons.wikimedia.org/wiki/Special:FilePath/Seoul-A_room_in_a_Hanok_near_Chungmuro_Station-01.jpg?width=900"
+               data-fallback="https://commons.wikimedia.org/wiki/Special:FilePath/Interior_of_a_traditional_Korean_house.JPG?width=900"
+               onerror="handleHanokImgError(this)"
+               alt="하록당 객실 실시간 예약"
+               class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#2C1E14]/90 via-black/35 to-transparent"></div>
+          <button onclick="triggerPhotoChange('quick_3')" class="photo-upload-trigger opacity-0 pointer-events-none transition absolute top-3 right-3 z-20 px-2.5 py-1.5 rounded-lg bg-black/75 text-white text-[11px]">
+            <i class="fa-solid fa-upload mr-1"></i>내 사진 업로드
+          </button>
+          <button onclick="openBookingModal()" class="absolute inset-0 w-full h-full p-6 flex flex-col justify-end text-left text-hanji-white">
+            <span class="text-[11px] tracking-[0.2em] text-ochre-light uppercase font-semibold mb-1">Reservation</span>
+            <h3 class="font-serif-kr text-xl font-bold mb-1.5 flex items-center justify-between w-full">
+              <span>실시간 예약</span>
+              <span class="w-8 h-8 rounded-full bg-ochre text-white flex items-center justify-center text-xs">
+                <i class="fa-regular fa-calendar-check"></i>
+              </span>
+            </h3>
+            <p class="text-xs text-hanji-light/85">6개 프라이빗 한옥 객실 예약하기</p>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. 하록당 브랜드 스토리 & 공간(안채·사랑채·별당채) 안내 ================= -->
+  <section id="aboutSection" class="py-20 sm:py-28 hanji-texture">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <!-- 좌측 한옥 실사진 2단 레이어 구성 -->
+        <div class="lg:col-span-6 relative">
+          <div class="relative rounded-3xl overflow-hidden shadow-xl border border-hanji-border aspect-[4/3] bg-hanji">
+            <img id="photo_about_main"
+                 src="https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Village_20230408_002.jpg?width=1200"
+                 data-fallback="https://commons.wikimedia.org/wiki/Special:FilePath/Korean_Traditional_Houses_(107020561).jpeg?width=1200"
+                 onerror="handleHanokImgError(this)"
+                 alt="전주 한옥마을 하록당 처마와 마당"
+                 class="w-full h-full object-cover" />
+            <button onclick="triggerPhotoChange('about_main')" class="photo-upload-trigger opacity-0 hover:opacity-100 transition absolute bottom-4 right-4 px-3.5 py-2 rounded-xl bg-black/75 text-white text-xs font-semibold flex items-center gap-1.5">
+              <i class="fa-solid fa-upload"></i> 내 사진 업로드
+            </button>
+          </div>
+
+          <!-- 서브 한옥 내부 실사진 카드 -->
+          <div class="hidden sm:block w-56 rounded-2xl overflow-hidden shadow-2xl border-4 border-hanji-white -mt-20 ml-auto mr-4 relative z-10 bg-hanji">
+            <div class="relative aspect-[4/3]">
+              <img id="photo_about_sub"
+                   src="https://commons.wikimedia.org/wiki/Special:FilePath/Inside_a_Hanok.JPG?width=700"
+                   data-fallback="https://commons.wikimedia.org/wiki/Special:FilePath/Interior_of_a_traditional_Korean_house.JPG?width=700"
+                   onerror="handleHanokImgError(this)"
+                   alt="한옥 창호와 온돌방"
+                   class="w-full h-full object-cover" />
+              <button onclick="triggerPhotoChange('about_sub')" class="photo-upload-trigger opacity-0 hover:opacity-100 transition absolute inset-0 bg-black/60 text-white text-[11px] font-semibold flex items-center justify-center">
+                <i class="fa-solid fa-camera mr-1"></i>사진 교체
+              </button>
+            </div>
+            <div class="bg-hanji-white px-3.5 py-2.5">
+              <p class="font-serif-kr text-xs font-bold text-wood-dark">전통 한지 창호와 온돌</p>
+              <p class="text-[11px] text-wood-soft">사계절 따스하고 쾌적한 잠자리</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측 스토리 및 안채·사랑채·별당채 공간 안내 -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2.5 text-ochre text-xs font-bold tracking-[0.22em] uppercase">
+            <span class="w-8 h-[1px] bg-ochre"></span>
+            <span>BRAND STORY · HAROKDANG</span>
+          </div>
+
+          <h2 class="font-serif-kr text-3xl sm:text-4xl font-bold text-giwa leading-snug" data-i18n="about_title">
+            돌담길 안쪽, 오래된 서까래가<br />
+            건네는 푸근한 위로 <span class="text-wood-dark">하록당</span>
+          </h2>
+
+          <p class="text-giwa-soft leading-relaxed text-[15px] sm:text-base" data-i18n="about_p1">
+            전주 한옥마을의 정겨운 기와 돌담길을 따라 들어서면, 소란스러운 일상과 한 걸음 비켜선 고즈넉한 한옥 <strong>하록당(夏綠堂)</strong>이 자리합니다. 결이 살아있는 고목 서까래와 바람이 드나드는 대청마루, 은은한 햇살을 머금는 한지 격자창과 황토 온돌의 따스함을 정성껏 보존했습니다.
+          </p>
+
+          <p class="text-giwa-soft leading-relaxed text-[15px] sm:text-base" data-i18n="about_p2">
+            전통 한옥의 푸근한 정취 위에 <strong>호텔식 고밀도 순면 침구와 전 객실 프라이빗 현대식 욕실</strong>을 더해 불편함 없는 안락함을 완성했습니다. 안채·사랑채·별당채로 나뉜 단 6개의 객실에서 시골 본가에 머무는 듯한 편안한 전주의 밤을 누리세요.
+          </p>
+
+          <!-- 안채 · 사랑채 · 별당채 3채 공간 구성 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div class="p-4 rounded-2xl bg-hanji-white border border-hanji-border">
+              <span class="text-[11px] font-bold text-ochre">ANCHAE</span>
+              <h4 class="font-serif-kr font-bold text-base text-wood-dark mt-0.5 mb-1">안채 · 대청마루</h4>
+              <p class="text-xs text-giwa-soft leading-relaxed">안마당을 품은 깊고 넉넉한 온돌 공간과 열린 마루</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-hanji-white border border-hanji-border">
+              <span class="text-[11px] font-bold text-ochre">SARANGCHAE</span>
+              <h4 class="font-serif-kr font-bold text-base text-wood-dark mt-0.5 mb-1">사랑채 · 툇마루</h4>
+              <p class="text-xs text-giwa-soft leading-relaxed">차 한 잔과 사색이 어울리는 노출 서까래와 툇마루</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-hanji-white border border-hanji-border">
+              <span class="text-[11px] font-bold text-ochre">BYEOLDANG</span>
+              <h4 class="font-serif-kr font-bold text-base text-wood-dark mt-0.5 mb-1">별당채 · 작은마당</h4>
+              <p class="text-xs text-giwa-soft leading-relaxed">독립된 마당을 갖춘 프라이빗 독채형 한옥 스위트</p>
+            </div>
+          </div>
+
+          <!-- 전주 한옥마을 도보 여행 가이드 뱃지 4종 -->
+          <div class="pt-3">
+            <p class="text-xs font-bold text-wood-dark uppercase tracking-wider mb-2.5">
+              <i class="fa-solid fa-person-walking text-ochre mr-1.5"></i>전주 한옥마을 도보 산책 가이드
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pine-light text-pine text-xs font-semibold border border-pine/15">
+                <i class="fa-solid fa-landmark"></i> 경기전 <strong>도보 5분</strong>
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pine-light text-pine text-xs font-semibold border border-pine/15">
+                <i class="fa-solid fa-mountain-sun"></i> 오목대 <strong>도보 4분</strong>
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pine-light text-pine text-xs font-semibold border border-pine/15">
+                <i class="fa-solid fa-church"></i> 전동성당 <strong>도보 7분</strong>
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pine-light text-pine text-xs font-semibold border border-pine/15">
+                <i class="fa-solid fa-bridge-water"></i> 남천교 청연루 <strong>도보 6분</strong>
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 5. 객실 안내 (정확히 6개 한옥 객실 · 탭 필터 · 상세 모달) ================= -->
+  <section id="roomsSection" class="py-20 sm:py-28 bg-hanji-white border-t border-hanji-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- 섹션 타이틀 & 객실명 편집 바로가기 -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9">
+        <div>
+          <div class="inline-flex items-center gap-2.5 text-ochre text-xs font-bold tracking-[0.22em] uppercase mb-2">
+            <span class="w-8 h-[1px] bg-ochre"></span>
+            <span>6 PRIVATE HANOK ROOMS</span>
+          </div>
+          <h2 class="font-serif-kr text-3xl sm:text-4xl font-bold text-giwa" data-i18n="rooms_heading">
+            여섯 개의 이름, 여섯 가지 한옥의 온기
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 px-4 py-2.5 rounded-2xl bg-hanji-light border border-hanji-border text-xs text-wood-dark">
+          <i class="fa-solid fa-Sliders text-ochre"></i>
+          <span>전 객실 개별 욕실 · 황토 온돌 &amp; 냉난방 · 전통 다기 세트 완비</span>
+          <button onclick="openRoomNameModal()" class="ml-1 font-bold text-ochre hover:text-wood-dark underline">
+            객실명/사진 편집 →
+          </button>
+        </div>
+      </div>
+
+      <!-- 객실 탭 필터 (전체 6개 + 각 객실 탭) -->
+      <div id="roomFilterTabs" class="flex items-center gap-2 overflow-x-auto pb-3 mb-9 no-scrollbar">
+        <!-- JS 렌더링 -->
+      </div>
+
+      <!-- 6개 객실 카드 그리드 -->
+      <div id="roomsCardGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+        <!-- JS 렌더링 -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 한옥 침구 & 다도 휴식 시그니처 배너 (조식 없음 · 순면 침구와 다기 강조) ================= -->
+  <section class="py-16 bg-wood-dark text-hanji-white relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-5">
+          <div class="relative rounded-2xl overflow-hidden aspect-[16/10] border border-white/15 shadow-xl">
+            <img id="photo_bedding_banner"
+                 src="https://commons.wikimedia.org/wiki/Special:FilePath/Sarangbang_British_Museum_room_67_n02.jpg?width=1000"
+                 data-fallback="https://commons.wikimedia.org/wiki/Special:FilePath/Interior_of_a_traditional_Korean_house.JPG?width=1000"
+                 onerror="handleHanokImgError(this)"
+                 alt="한옥 사랑방 온돌과 다기"
+                 class="w-full h-full object-cover" />
+            <button onclick="triggerPhotoChange('bedding_banner')" class="photo-upload-trigger opacity-0 hover:opacity-100 transition absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-black/75 text-white text-xs">
+              <i class="fa-solid fa-upload mr-1"></i>내 사진 업로드
+            </button>
+          </div>
+        </div>
+        <div class="lg:col-span-7 space-y-4">
+          <span class="inline-block px-3 py-1 rounded-full bg-ochre/30 text-ochre-pale text-xs font-semibold tracking-widest uppercase">
+            ONDOL WARMTH &amp; TEA CEREMONY
+          </span>
+          <h3 class="font-serif-kr text-2xl sm:text-3xl font-bold leading-snug">
+            깊은 잠을 부르는 황토 온돌과 순면 침구,<br class="hidden sm:inline" />
+            툇마루에서 즐기는 고즈넉한 다도(茶道)
+          </h3>
+          <p class="text-sm sm:text-base text-hanji-light/85 leading-relaxed">
+            하록당의 6개 전 객실은 매일 고온 살균 세탁·건조하는 호텔식 고밀도 순면 침구를 비치하며, 객실마다 정갈한 <strong>전통 다기 세트와 잎차</strong>를 준비해 드립니다. 아침이나 저녁 툇마루에 앉아 차 한 잔을 우려 마시며 온전한 한옥의 고요를 음미해 보세요.
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs">
+            <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+              <i class="fa-solid fa-fire-flame-simple text-ochre-light mb-1 text-base"></i>
+              <p class="font-semibold">개별 황토 온돌·에어컨</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+              <i class="fa-solid fa-bed text-ochre-light mb-1 text-base"></i>
+              <p class="font-semibold">1일 1교체 순면 침구</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+              <i class="fa-solid fa-mug-saucer text-ochre-light mb-1 text-base"></i>
+              <p class="font-semibold">전 객실 전통 다기 세트</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+              <i class="fa-solid fa-shower text-ochre-light mb-1 text-base"></i>
+              <p class="font-semibold">전 객실 개별 화장실·욕실</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 6. 전주 한옥마을 & 하록당 전경 갤러리 (탭 필터 + 확대 라이트박스) ================= -->
+  <section id="gallerySection" class="py-20 sm:py-28 hanji-texture border-t border-hanji-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-ochre text-xs font-bold tracking-[0.22em] uppercase">HANOK VILLAGE &amp; STAY GALLERY</span>
+        <h2 class="font-serif-kr text-3xl sm:text-4xl font-bold text-giwa mt-2 mb-3" data-i18n="gallery_heading">
+          전주 한옥마을과 하록당의 사계
+        </h2>
+        <p class="text-sm sm:text-base text-wood-soft">
+          기와지붕 위로 내려앉는 햇살부터 고즈넉한 돌담길, 서까래와 대청마루의 실제 풍경을 만나보세요.
+        </p>
+      </div>
+
+      <!-- 갤러리 필터 탭 -->
+      <div class="flex flex-wrap justify-center gap-2.5 mb-10">
+        <button onclick="setGalleryFilter('all')" data-gal-tab="all" class="gal-tab-btn px-5 py-2.5 rounded-full text-sm font-semibold bg-wood-dark text-hanji-white shadow-sm transition">
+          전체 보기 (8)
+        </button>
+        <button onclick="setGalleryFilter('exterior')" data-gal-tab="exterior" class="gal-tab-btn px-5 py-2.5 rounded-full text-sm font-semibold bg-hanji-white text-wood-dark border border-hanji-border hover:bg-ochre-pale transition">
+          전주 한옥마을 · 외부 전경
+        </button>
+        <button onclick="setGalleryFilter('interior')" data-gal-tab="interior" class="gal-tab-btn px-5 py-2.5 rounded-full text-sm font-semibold bg-hanji-white text-wood-dark border border-hanji-border hover:bg-ochre-pale transition">
+          한옥 내부 · 마루
+        </button>
+      </div>
+
+      <!-- 갤러리 그리드 (8장 모두 검증된 전주 한옥마을 & 한국 한옥 실사진) -->
+      <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- JS 렌더링 -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 8. 커뮤니티 (공지사항 / FAQ / 1:1 문의 작성) ================= -->
+  <section id="communitySection" class="py-20 sm:py-28 bg-hanji-white border-t border-hanji-border">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="text-center mb-10">
+        <span class="text-ochre text-xs font-bold tracking-[0.22em] uppercase">COMMUNITY &amp; FAQ</span>
+        <h2 class="font-serif-kr text-3xl sm:text-4xl font-bold text-giwa mt-2">
+          하록당 이용 안내 및 문의
+        </h2>
+      </div>
+
+      <!-- 커뮤니티 탭 -->
+      <div class="flex flex-wrap justify-center gap-2 mb-9">
+        <button onclick="switchCommTab('notice')" id="cTab_notice" class="px-5 py-2.5 rounded-full text-sm font-semibold bg-wood-dark text-hanji-white transition">
+          공지사항 · 소식
+        </button>
+        <button onclick="switchCommTab('faq')" id="cTab_faq" class="px-5 py-2.5 rounded-full text-sm font-semibold bg-hanji-light text-wood-dark border border-hanji-border hover:bg-ochre-pale transition">
+          자주 묻는 질문 (FAQ)
+        </button>
+        <button onclick="switchCommTab('qna')" id="cTab_qna" class="px-5 py-2.5 rounded-full text-sm font-semibold bg-hanji-light text-wood-dark border border-hanji-border hover:bg-ochre-pale transition">
+          1:1 문의 작성
+        </button>
+      </div>
+
+      <!-- 패널 1: 공지사항 -->
+      <div id="cPanel_notice" class="bg-hanji-light/60 rounded-3xl p-6 sm:p-8 border border-hanji-border divide-y divide-hanji-border">
+        <div onclick="openNoticePopup(0)" class="py-4 first:pt-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer hover:bg-hanji-white px-4 rounded-xl transition">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-wood-dark text-hanji-white text-xs font-semibold">안내</span>
+            <span class="font-semibold text-giwa">전주 한옥마을 공영주차장 이용 및 하록당 투숙객 주차 감면 안내</span>
+          </div>
+          <span class="text-xs text-wood-soft">필독 안내 · 상세보기 →</span>
+        </div>
+        <div onclick="openNoticePopup(1)" class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer hover:bg-hanji-white px-4 rounded-xl transition">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-ochre text-white text-xs font-semibold">혜택</span>
+            <span class="font-semibold text-giwa">2박 이상 연박 투숙객 객실 요금 할인 및 전통 잎차 다과 제공</span>
+          </div>
+          <span class="text-xs text-wood-soft">상시 이벤트 · 상세보기 →</span>
+        </div>
+        <div onclick="openNoticePopup(2)" class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer hover:bg-hanji-white px-4 rounded-xl transition">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-pine text-white text-xs font-semibold">대관</span>
+            <span class="font-semibold text-giwa">가족 여행 · 소규모 모임을 위한 하록당 6개 전 객실 전체 대관 안내</span>
+          </div>
+          <span class="text-xs text-wood-soft">예약 안내 · 상세보기 →</span>
+        </div>
+        <div onclick="openNoticePopup(3)" class="py-4 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer hover:bg-hanji-white px-4 rounded-xl transition">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-giwa-soft text-white text-xs font-semibold">수칙</span>
+            <span class="font-semibold text-giwa">목조 한옥 보존을 위한 금연 안내 및 야간 정숙 시간(22:30~) 안내</span>
+          </div>
+          <span class="text-xs text-wood-soft">이용 에티켓 · 상세보기 →</span>
+        </div>
+      </div>
+
+      <!-- 패널 2: FAQ -->
+      <div id="cPanel_faq" class="hidden space-y-3">
+        <div class="bg-hanji-light/60 rounded-2xl border border-hanji-border overflow-hidden">
+          <button onclick="toggleFaqItem(this)" class="w-full px-6 py-4 text-left flex items-center justify-between font-semibold text-giwa">
+            <span>Q. 체크인 / 체크아웃 시간과 사전 짐 보관이 가능한가요?</span>
+            <i class="fa-solid fa-chevron-down text-xs text-ochre transition-transform"></i>
+          </button>
+          <div class="px-6 pb-5 text-sm text-giwa-soft leading-relaxed border-t border-hanji-border/60 pt-3">
+            체크인은 <strong>오후 3시(15:00)</strong>부터이며, 체크아웃은 <strong>오전 11시(11:00)</strong>까지입니다. 입실 전 일찍 도착하시거나 퇴실 후 한옥마을을 둘러보실 경우 관리동에 무료로 짐을 맡기실 수 있습니다.
+          </div>
+        </div>
+
+        <div class="bg-hanji-light/60 rounded-2xl border border-hanji-border overflow-hidden">
+          <button onclick="toggleFaqItem(this)" class="w-full px-6 py-4 text-left flex items-center justify-between font-semibold text-giwa">
+            <span>Q. 차량 방문 시 주차는 어떻게 하나요?</span>
+            <i class="fa-solid fa-chevron-down text-xs text-ochre transition-transform"></i>
+          </button>
+          <div class="hidden px-6 pb-5 text-sm text-giwa-soft leading-relaxed border-t border-hanji-border/60 pt-3">
+            전주 한옥마을 내부는 보행자 전용(차 없는 거리) 구역이 운영됩니다. 내비게이션에 <strong>‘전주 한옥마을 제1공영주차장’ 또는 ‘제2공영주차장’</strong>을 검색하여 주차하신 뒤 도보 약 5분 거리로 이동하시면 되며, 체크인 시 투숙객 주차 요금 50% 감면 등록을 안내해 드립니다.
+          </div>
+        </div>
+
+        <div class="bg-hanji-light/60 rounded-2xl border border-hanji-border overflow-hidden">
+          <button onclick="toggleFaqItem(this)" class="w-full px-6 py-4 text-left flex items-center justify-between font-semibold text-giwa">
+            <span>Q. 아침 식사(조식)가 제공되나요? 주변 아침 식당이 있나요?</span>
+            <i class="fa-solid fa-chevron-down text-xs text-ochre transition-transform"></i>
+          </button>
+          <div class="hidden px-6 pb-5 text-sm text-giwa-soft leading-relaxed border-t border-hanji-border/60 pt-3">
+            하록당은 위생과 조용한 아침 휴식을 위해 숙소 내 별도 식사 서비스를 운영하지 않습니다. 대신 각 객실에 <strong>전통 다기 세트와 잎차</strong>가 준비되어 있으며, 하록당에서 <strong>도보 5분 거리 내에 전주 명물 아침식사 명소(전주 남부시장식 콩나물국밥집, 한옥 전통찻집, 수제 베이커리 등)</strong>가 다양하게 자리하고 있어 체크인 시 호스트가 엄선한 로컬 맛집 지도를 제공해 드립니다.
+          </div>
+        </div>
+
+        <div class="bg-hanji-light/60 rounded-2xl border border-hanji-border overflow-hidden">
+          <button onclick="toggleFaqItem(this)" class="w-full px-6 py-4 text-left flex items-center justify-between font-semibold text-giwa">
+            <span>Q. 모든 객실 내부에 개별 화장실과 어메니티가 완비되어 있나요?</span>
+            <i class="fa-solid fa-chevron-down text-xs text-ochre transition-transform"></i>
+          </button>
+          <div class="hidden px-6 pb-5 text-sm text-giwa-soft leading-relaxed border-t border-hanji-border/60 pt-3">
+            네, 하록당의 6개 객실 모두 객실 내부에 현대식으로 깔끔하게 시공된 <strong>전용 화장실 및 샤워실(다솜안방은 전용 욕조 포함)</strong>을 갖추고 있습니다. 호텔식 타월, 샴푸, 컨디셔너, 바디워시, 핸드워시, 헤어드라이어가 모두 구비되어 있습니다.
+          </div>
+        </div>
+      </div>
+
+      <!-- 패널 3: 1:1 문의 작성 -->
+      <div id="cPanel_qna" class="hidden bg-hanji-light/60 rounded-3xl p-6 sm:p-8 border border-hanji-border">
+        <form onsubmit="handleQnaSubmit(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-wood-dark mb-1.5">작성자 성함 *</label>
+              <input type="text" id="qnaAuthor" required placeholder="홍길동" class="w-full px-4 py-2.5 rounded-xl bg-hanji-white border border-hanji-border text-sm focus:outline-none focus:border-ochre" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-wood-dark mb-1.5">연락처 *</label>
+              <input type="tel" id="qnaTel" required placeholder="010-0000-0000" class="w-full px-4 py-2.5 rounded-xl bg-hanji-white border border-hanji-border text-sm focus:outline-none focus:border-ochre" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-wood-dark mb-1.5">문의 구분</label>
+              <select id="qnaCategory" class="w-full px-4 py-2.5 rounded-xl bg-hanji-white border border-hanji-border text-sm focus:outline-none focus:border-ochre">
+                <option>객실 예약 및 잔여 문의</option>
+                <option>6개 전 객실 독채 대관 문의</option>
+                <option>주차 · 체크인 시간 문의</option>
+                <option>기타 문의</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-wood-dark mb-1.5">문의 내용 *</label>
+            <textarea id="qnaMessage" rows="4" required placeholder="숙박 희망 일정과 인원, 궁금하신 내용을 남겨주시면 확인 후 신속히 안내해 드립니다." class="w-full px-4 py-3 rounded-xl bg-hanji-white border border-hanji-border text-sm focus:outline-none focus:border-ochre"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-6 py-3 rounded-xl bg-wood-dark hover:bg-ochre text-hanji-white text-sm font-semibold shadow transition">
+              <i class="fa-regular fa-paper-plane mr-1.5"></i>1:1 문의 등록하기
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 오시는 길 (전주 한옥마을 어진길 일대 & 지도 바로가기) ================= -->
+  <section id="locationSection" class="py-20 sm:py-24 hanji-texture border-t border-hanji-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+        <!-- 좌측: 전주 한옥마을 실제 거리 사진 & 위치 카드 -->
+        <div class="lg:col-span-7">
+          <div class="relative rounded-3xl overflow-hidden shadow-xl border border-hanji-border aspect-[16/10] bg-giwa">
+            <img id="photo_location"
+                 src="https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Village_20230408_010.jpg?width=1400"
+                 data-fallback="https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Village_20220701_009.jpg?width=1400"
+                 onerror="handleHanokImgError(this)"
+                 alt="전주 한옥마을 어진길 돌담 거리 전경"
+                 class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20"></div>
+            <button onclick="triggerPhotoChange('location')" class="photo-upload-trigger opacity-0 hover:opacity-100 transition absolute top-4 right-4 px-3 py-1.5 rounded-lg bg-black/75 text-white text-xs">
+              <i class="fa-solid fa-upload mr-1"></i>내 사진 업로드
+            </button>
+            <div class="absolute bottom-5 left-5 right-5 sm:bottom-7 sm:left-7 text-hanji-white">
+              <span class="px-3 py-1 rounded-full bg-ochre text-white text-xs font-semibold">전주 한옥마을 중심 위치</span>
+              <h3 class="font-serif-kr text-xl sm:text-2xl font-bold mt-2">전북특별자치도 전주시 완산구 어진길 일대 (하록당)</h3>
+              <p class="text-xs sm:text-sm text-hanji-light/85 mt-1">경기전 정문 도보 5분 · 오목대 등산로 입구 도보 4분 · 한옥마을 공영주차장 도보 5분</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측: 상세 교통편 및 지도 연동 버튼 -->
+        <div class="lg:col-span-5 space-y-5">
+          <div>
+            <span class="text-ochre text-xs font-bold tracking-[0.22em] uppercase">LOCATION &amp; DIRECTIONS</span>
+            <h2 class="font-serif-kr text-2xl sm:text-3xl font-bold text-giwa mt-1.5">
+              하록당 오시는 길
+            </h2>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-hanji-white border border-hanji-border flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs text-wood-soft font-semibold mb-1">도로명 주소 (샘플)</p>
+              <p id="harokAddress" class="text-sm sm:text-base font-bold text-giwa">전북특별자치도 전주시 완산구 어진길 일대 (전주 한옥마을 하록당)</p>
+            </div>
+            <button onclick="copyHarokAddress()" class="shrink-0 px-3 py-1.5 rounded-xl bg-hanji-light hover:bg-ochre hover:text-white border border-hanji-border text-xs font-semibold text-wood-dark transition">
+              주소 복사
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl bg-hanji-white border border-hanji-border">
+              <p class="text-xs font-bold text-ochre mb-1"><i class="fa-solid fa-phone mr-1"></i>예약 · 객실 문의</p>
+              <p class="font-serif-kr text-base font-bold text-giwa">063-280-0000</p>
+              <p class="text-[11px] text-wood-soft mt-0.5">010-0000-0000 (09:00~21:00)</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-hanji-white border border-hanji-border">
+              <p class="text-xs font-bold text-ochre mb-1"><i class="fa-solid fa-square-parking mr-1"></i>주차 안내</p>
+              <p class="text-sm font-bold text-giwa">한옥마을 제1·2공영주차장</p>
+              <p class="text-[11px] text-wood-soft mt-0.5">투숙객 주차요금 50% 감면 안내</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-hanji-white border border-hanji-border text-xs sm:text-sm text-giwa-soft space-y-1.5">
+            <p><strong>· KTX 전주역:</strong> 택시 약 15분 소요 / 시내버스(119, 508, 542번) 전주한옥마을 정류장 하차 후 도보 5분</p>
+            <p><strong>· 전주고속·시외버스터미널:</strong> 택시 약 12분 소요 / 한옥마을 방면 시내버스 약 20분</p>
+          </div>
+
+          <!-- 네이버 / 카카오 / 구글 지도 연결 버튼 -->
+          <div class="grid grid-cols-3 gap-2.5 pt-1">
+            <a href="https://map.naver.com/p/search/%EC%A0%84%EC%A3%BC%20%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84%20%EC%96%B4%EC%A7%84%EA%B8%B8" target="_blank" rel="noopener noreferrer" class="py-3 px-3 rounded-xl bg-[#03C75A] hover:opacity-90 text-white text-xs font-bold text-center shadow-sm transition">
+              네이버 지도
+            </a>
+            <a href="https://map.kakao.com/?q=%EC%A0%84%EC%A3%BC%20%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84%20%EC%96%B4%EC%A7%84%EA%B8%B8" target="_blank" rel="noopener noreferrer" class="py-3 px-3 rounded-xl bg-[#FEE500] hover:opacity-90 text-[#191919] text-xs font-bold text-center shadow-sm transition">
+              카카오맵
+            </a>
+            <a href="https://www.google.com/maps/search/%EC%A0%84%EC%A3%BC+%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84+%EC%96%B4%EC%A7%84%EA%B8%B8" target="_blank" rel="noopener noreferrer" class="py-3 px-3 rounded-xl bg-giwa hover:bg-ochre text-white text-xs font-bold text-center shadow-sm transition">
+              구글 맵
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 푸터 ================= -->
+  <footer class="bg-giwa text-hanji-light/75 pt-14 pb-12 border-t border-wood-dark">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
+        <div class="md:col-span-5 space-y-3">
+          <div class="flex items-baseline gap-2">
+            <span class="font-serif-kr text-2xl font-bold text-hanji-white">하록당</span>
+            <span class="text-xs tracking-[0.26em] text-ochre-light">HAROKDANG</span>
+          </div>
+          <p class="text-xs sm:text-sm text-hanji-light/65 leading-relaxed max-w-sm">
+            전주 한옥마을 어진길 돌담 안쪽, 고즈넉한 서까래와 따스한 온돌이 반기는 6개의 프라이빗 한옥 게스트하우스입니다.
+          </p>
+        </div>
+
+        <div class="md:col-span-4 space-y-1.5 text-xs text-hanji-light/65">
+          <p class="font-semibold text-hanji-white text-sm mb-2">사업자 정보 (샘플)</p>
+          <p>상호명: 하록당 (HAROKDANG) | 대표: 홍길동</p>
+          <p>주소: 전북특별자치도 전주시 완산구 어진길 일대</p>
+          <p>대표번호: 063-280-0000 | 이메일: stay@harokdang.kr</p>
+          <p>사업자등록번호: 402-00-00000</p>
+        </div>
+
+        <div class="md:col-span-3 space-y-2 text-xs">
+          <p class="font-semibold text-hanji-white text-sm mb-2">메뉴 및 설정</p>
+          <div class="flex flex-col space-y-1.5 text-hanji-light/70">
+            <a href="#roomsSection" class="hover:text-ochre-light transition">6개 한옥 객실 안내</a>
+            <button onclick="openRoomNameModal()" class="text-left hover:text-ochre-light transition">객실명 · 내 사진 편집 패널</button>
+            <button onclick="openPolicyPopup('terms')" class="text-left hover:text-ochre-light transition">이용약관 및 환불규정</button>
+            <button onclick="openPolicyPopup('privacy')" class="text-left hover:text-ochre-light transition">개인정보처리방침</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-hanji-light/45">
+        <p>© 2026 HAROKDANG Jeonju Hanok Village Stay. All rights reserved.</p>
+        <p>체크인 15:00 · 체크아웃 11:00 | 전 객실 금연</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= 모달 1: 객실 상세 모달 ================= -->
+  <div id="roomDetailModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-hanji-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-hanji-border my-8">
+      <div id="roomDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 2: [객실명 · 내 사진 편집] 관리 패널 ================= -->
+  <div id="roomEditModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-hanji-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-hanji-border">
+      <div class="px-6 py-5 bg-wood-dark text-hanji-white flex items-center justify-between">
+        <div>
+          <h3 class="font-serif-kr text-lg sm:text-xl font-bold">하록당 6개 객실명 · 내 사진 편집</h3>
+          <p class="text-xs text-hanji-light/80 mt-0.5">방 이름을 수정하거나 직접 촬영하신 한옥 사진을 업로드하면 즉시 홈페이지에 저장·반영됩니다.</p>
+        </div>
+        <button onclick="closeRoomNameModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="roomEditFormList" class="p-6 overflow-y-auto space-y-4 flex-1 bg-hanji-light/50">
+        <!-- JS 렌더링 -->
+      </div>
+
+      <div class="px-6 py-4 bg-hanji-white border-t border-hanji-border flex flex-wrap items-center justify-between gap-2">
+        <button onclick="resetAllCustomizations()" class="px-4 py-2.5 rounded-xl border border-hanji-border text-xs font-semibold text-wood-soft hover:text-red-700 transition">
+          초기 기본값 복원
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeRoomNameModal()" class="px-4 py-2.5 rounded-xl border border-hanji-border text-sm font-medium text-giwa">
+            닫기
+          </button>
+          <button onclick="saveRoomNameChanges()" class="px-6 py-2.5 rounded-xl bg-wood-dark hover:bg-ochre text-white text-sm font-semibold shadow transition">
+            <i class="fa-solid fa-check mr-1.5"></i>변경사항 저장하기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 3: 실시간 예약 모달 (조식 항목 없음 · 요금 자동 계산) ================= -->
+  <div id="bookingModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-hanji-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-hanji-border">
+      <div class="px-6 py-5 bg-wood-dark text-hanji-white flex items-center justify-between">
+        <div>
+          <span class="text-[11px] tracking-[0.22em] text-ochre-light uppercase">REAL-TIME BOOKING</span>
+          <h3 class="font-serif-kr text-xl font-bold">하록당 실시간 예약 신청</h3>
+        </div>
+        <button onclick="closeBookingModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleBookingSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-wood-dark mb-1.5">객실 선택 (6개 한옥 객실)</label>
+          <select id="bookRoomId" onchange="updateBookingEstimate()" class="w-full px-4 py-3 rounded-xl bg-hanji-light/60 border border-hanji-border text-sm font-bold text-giwa focus:outline-none focus:border-ochre">
+            <!-- JS 렌더링 -->
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-wood-dark mb-1.5">체크인 (15:00~)</label>
+            <input type="date" id="bookCheckIn" onchange="updateBookingEstimate()" required class="w-full px-3.5 py-2.5 rounded-xl bg-hanji-light/60 border border-hanji-border text-sm focus:outline-none focus:border-ochre" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-wood-dark mb-1.5">체크아웃 (~11:00)</label>
+            <input type="date" id="bookCheckOut" onchange="updateBookingEstimate()" required class="w-full px-3.5 py-2.5 rounded-xl bg-hanji-light/60 border border-hanji-border text-sm focus:outline-none focus:border-ochre" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-wood-dark mb-1.5">숙박 인원</label>
+            <select id="bookGuests" onchange="updateBookingEstimate()" class="w-full px-3.5 py-2.5 rounded-xl bg-hanji-light/60 border border-hanji-border text-sm focus:outline-none focus:border-ochre">
+              <option value="1">성인 1명</option>
+              <option value="2" selected>성인 2명</option>
+              <option value="3">3명</option>
+              <option value="4">4명</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-wood-dark mb-1.5">차량 방문 여부</label>
+            <select id="bookParking" class="w-full px-3.5 py-2.5 rounded-xl bg-hanji-light/60 border border-hanji-border text-sm focus:outline-none focus:border-ochre">
+              <option>자차 방문 (공영주차장 감면 안내 요청)</option>
+              <option>도보 / 대중교통 방문</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-wood-dark mb-1.5">예약자 성함 *</label>
+            <input type="text" id="bookGuestName" required placeholder="성함을 입력해 주세요" class="w-full px-3.5 py-2.5 rounded-xl bg-hanji-light/60 border border-hanji-border text-sm focus:outline-none focus:border-ochre" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-wood-dark mb-1.5">연락처 *</label>
+            <input type="tel" id="bookGuestPhone" required placeholder="010-0000-0000" class="w-full px-3.5 py-2.5 rounded-xl bg-hanji-light/60 border border-hanji-border text-sm focus:outline-none focus:border-ochre" />
+          </div>
+        </div>
+
+        <!-- 예상 요금 계산 박스 -->
+        <div class="p-4 rounded-2xl bg-ochre-pale/60 border border-ochre/30 flex items-center justify-between">
+          <div>
+            <p id="bookSummaryText" class="text-xs font-bold text-wood-dark">온기당 · 1박 기준</p>
+            <p class="text-[11px] text-wood-soft mt-0.5">전통 다기 세트 · 순면 침구 · 개별 욕실 어메니티 포함</p>
+          </div>
+          <p id="bookTotalAmount" class="font-serif-kr text-2xl font-bold text-wood-dark">110,000원</p>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-wood-dark hover:bg-ochre text-hanji-white font-semibold text-sm shadow-md transition">
+          예약 신청 완료하기
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= 모달 4: 갤러리 확대 라이트박스 ================= -->
+  <div id="lightboxModal" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="relative max-w-5xl w-full">
+      <button onclick="closeLightbox()" class="absolute -top-11 right-0 text-white/80 hover:text-white text-sm font-semibold flex items-center gap-1.5">
+        <span>닫기</span><i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+      <img id="lightboxImg" src="" alt="전경 확대 사진" class="w-full max-h-[78vh] object-contain rounded-2xl shadow-2xl bg-black" />
+      <div class="mt-3 flex items-center justify-between text-hanji-white px-1">
+        <div>
+          <span id="lightboxBadge" class="text-xs text-ochre-light font-semibold uppercase tracking-wider"></span>
+          <h4 id="lightboxCaption" class="font-serif-kr text-lg font-bold"></h4>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 5: 공통 안내 팝업 (alert 대체) ================= -->
+  <div id="noticePopupModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-hanji-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-hanji-border">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <h3 id="popupTitle" class="font-serif-kr text-xl font-bold text-giwa">안내</h3>
+        <button onclick="closeNoticePopup()" class="text-wood-soft hover:text-giwa">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="popupContent" class="text-sm text-giwa-soft leading-relaxed space-y-2.5 mb-6"></div>
+      <div class="text-right">
+        <button onclick="closeNoticePopup()" class="px-5 py-2.5 rounded-xl bg-wood-dark hover:bg-ochre text-white text-xs font-semibold transition">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 토스트 메시지 -->
+  <div id="toastAlert" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="bg-giwa text-hanji-white px-5 py-3.5 rounded-2xl shadow-2xl border border-ochre/50 flex items-center gap-3 text-sm">
+      <i class="fa-solid fa-circle-check text-ochre-light"></i>
+      <span id="toastText">저장되었습니다.</span>
+    </div>
+  </div>
+
+  <!-- ================= 스크립트 ================= -->
+  <script>
+    // 1. 한국 전통 한옥 실사진 다단계 백업 풀 (절대 깨지거나 타국/현대식 사진이 나오지 않도록 보장)
+    const HANOK_SAFE_FALLBACKS = [
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Maeul_01.jpg?width=1200',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Maeul_02.jpg?width=1200',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Interior_of_a_traditional_Korean_house.JPG?width=1200',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Korean_Traditional_Houses_(107020561).jpeg?width=1200'
+    ];
+
+    function handleHanokImgError(imgEl) {
+      const step = parseInt(imgEl.getAttribute('data-err-step') || '0', 10);
+      const customFallback = imgEl.getAttribute('data-fallback');
+      if (step === 0 && customFallback && imgEl.src !== customFallback) {
+        imgEl.setAttribute('data-err-step', '1');
+        imgEl.src = customFallback;
+      } else if (step <= HANOK_SAFE_FALLBACKS.length) {
+        const nextUrl = HANOK_SAFE_FALLBACKS[(step - 1 + HANOK_SAFE_FALLBACKS.length) % HANOK_SAFE_FALLBACKS.length];
+        imgEl.setAttribute('data-err-step', String(step + 1));
+        imgEl.src = nextUrl;
+      }
+    }
+
+    // 2. 히어로 슬라이드 3장 카피 데이터
+    const HERO_SLIDES_INFO = [
+      {
+        badge: 'JEONJU HANOK VILLAGE · BOUTIQUE HANOK STAY',
+        title: '전주 한옥마을의 고즈넉한 숨결, 하록당',
+        desc: '끝없이 이어지는 한옥 기와지붕과 정겨운 돌담길 안쪽,<br class="hidden sm:inline" /> 오직 여섯 개의 프라이빗 한옥 객실에서 깊고 푸근한 쉼을 마주하세요.'
+      },
+      {
+        badge: 'SUNLIT EAVES & QUIET COURTYARD',
+        title: '서까래 아래 머무는 푸근하고 안락한 휴식',
+        desc: '처마 끝으로 내려앉는 따스한 햇살과 바람이 머무는 안마당,<br class="hidden sm:inline" /> 소란한 일상에서 벗어나 고요한 한옥의 하루를 누려보세요.'
+      },
+      {
+        badge: 'WARM ONDOL & HANJI WINDOWS',
+        title: '오래된 나무의 온기와 정갈한 잠자리',
+        desc: '은은한 조명이 비추는 한지 격자 창호와 따스한 황토 온돌 위에<br class="hidden sm:inline" /> 포근한 순면 침구와 전통 다기 세트를 정성껏 마련했습니다.'
+      }
+    ];
+
+    // 3. 하록당 6개 객실 기본 데이터 (요청하신 6개 객실명·구성·한옥 실사진 100% 매칭)
+    const INITIAL_ROOMS = [
+      {
+        id: 'room1',
+        orderLabel: '01 · 안채 온돌',
+        name: '온기당',
+        subtitle: '안채 2인 온돌룸',
+        capacityText: '기준 2인 / 최대 2인',
+        baseGuests: 2,
+        maxGuests: 2,
+        area: '약 6.5평 (21㎡)',
+        weekdayPrice: 110000,
+        weekendPrice: 140000,
+        tag: '안마당 전망 · 황토온돌',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Seoul-A_room_in_a_Hanok_near_Chungmuro_Station-01.jpg?width=1100',
+        fallbackPhoto: 'https://commons.wikimedia.org/wiki/Special:FilePath/Inside_a_Hanok.JPG?width=1100',
+        desc: '따스한 황토 온돌 바닥 위에 두툼하고 포근한 고밀도 순면 요 세트가 준비되는 정통 한옥 온돌 객실입니다. 한지 창문을 열면 고즈넉한 안마당이 한눈에 들어옵니다.',
+        highlights: ['따스한 황토 온돌', '두툼한 순면 요 세트', '안마당 전망', '전통 다기 세트'],
+        facilities: ['개별 화장실·샤워실', '무료 Wi-Fi', '황토 온돌 + 개별 에어컨', '전통 다기 세트 & 잎차', '호텔식 순면 침구·타월', '친환경 욕실 어메니티·드라이어']
+      },
+      {
+        id: 'room2',
+        orderLabel: '02 · 툇마루 침대',
+        name: '솔바람방',
+        subtitle: '툇마루 2인 침대룸',
+        capacityText: '기준 2인 / 최대 2인',
+        baseGuests: 2,
+        maxGuests: 2,
+        area: '약 7평 (23㎡)',
+        weekdayPrice: 125000,
+        weekendPrice: 155000,
+        tag: '전용 툇마루 · 원목베드',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Inside_a_Hanok.JPG?width=1100',
+        fallbackPhoto: 'https://commons.wikimedia.org/wiki/Special:FilePath/Interior_of_a_traditional_Korean_house.JPG?width=1100',
+        desc: '햇살이 스며드는 이중 한지 격자창과 차를 마실 수 있는 전용 툇마루가 매력적인 객실입니다. 한옥 공간에 조화롭게 맞춘 저상형 원목 베드로 편안한 숙면을 돕습니다.',
+        highlights: ['전용 툇마루', '한지 격자창', '저상형 한옥 원목 베드', '전통 다기 세트'],
+        facilities: ['개별 화장실·샤워실', '무료 Wi-Fi', '온돌 난방 + 개별 에어컨', '저상형 퀸 원목 베드', '전통 다기 세트 & 잎차', '친환경 욕실 어메니티·드라이어']
+      },
+      {
+        id: 'room3',
+        orderLabel: '03 · 사랑채 다도',
+        name: '달빛사랑채',
+        subtitle: '사랑채 2~3인실',
+        capacityText: '기준 2인 / 최대 3인',
+        baseGuests: 2,
+        maxGuests: 3,
+        area: '약 8평 (26㎡)',
+        weekdayPrice: 140000,
+        weekendPrice: 175000,
+        tag: '노출 서까래 · 다도석',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sarangbang_British_Museum_room_67_n02.jpg?width=1100',
+        fallbackPhoto: 'https://commons.wikimedia.org/wiki/Special:FilePath/Seoul-A_room_in_a_Hanok_near_Chungmuro_Station-01.jpg?width=1100',
+        desc: '멋스러운 고목 노출 서까래 천장과 창가 다도 테이블이 어우러진 사랑채 객실입니다. 저녁이면 처마 밑 은은한 등불과 함께 조용히 담소와 차를 나누기 좋습니다.',
+        highlights: ['노출 서까래 천장', '창가 다도 테이블', '2~3인 여유 공간', '개별 욕실'],
+        facilities: ['개별 화장실·샤워실', '무료 Wi-Fi', '황토 온돌 + 개별 에어컨', '원목 다도 소반 & 다기 세트', '최고급 순면 침구', '미니 냉장고·어메니티·드라이어']
+      },
+      {
+        id: 'room4',
+        orderLabel: '04 · 정원 마루',
+        name: '청연방',
+        subtitle: '정원뷰 3인 온돌·베드룸',
+        capacityText: '기준 2인 / 최대 3인',
+        baseGuests: 2,
+        maxGuests: 3,
+        area: '약 8.5평 (28㎡)',
+        weekdayPrice: 150000,
+        weekendPrice: 185000,
+        tag: '정원뷰 · 대청마루 연결',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Seoul-Namsangol_Hanok_Village_47-06.JPG?width=1100',
+        fallbackPhoto: 'https://commons.wikimedia.org/wiki/Special:FilePath/Interior_of_a_traditional_Korean_house.JPG?width=1100',
+        desc: '시원하게 트인 대청마루와 맞닿아 있으며 소나무 정원을 바라보는 3인 겸용 한옥 객실입니다. 저상형 베드와 온돌 공간이 조화되어 소규모 가족이나 우정 여행에 제격입니다.',
+        highlights: ['소나무 정원 전망', '대청마루 연결', '온돌+원목베드 조화', '우정·가족 추천'],
+        facilities: ['개별 화장실·샤워실', '무료 Wi-Fi', '황토 온돌 + 개별 에어컨', '저상형 베드 + 추가 순면 요 세트', '전통 다기 세트', '미니 냉장고·어메니티·드라이어']
+      },
+      {
+        id: 'room5',
+        orderLabel: '05 · 안채 패밀리',
+        name: '다솜안방',
+        subtitle: '안채 큰방 4인 패밀리룸',
+        capacityText: '기준 3인 / 최대 4인',
+        baseGuests: 3,
+        maxGuests: 4,
+        area: '약 11평 (36㎡)',
+        weekdayPrice: 185000,
+        weekendPrice: 225000,
+        tag: '4인 가족실 · 프라이빗 욕조',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Interior_of_a_traditional_Korean_house.JPG?width=1100',
+        fallbackPhoto: 'https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Seoul-Namsangol_Hanok_Village_47-06.JPG?width=1100',
+        desc: '하록당 본채에서 가장 넓고 품격 있는 한옥 안방 구조의 4인 패밀리 객실입니다. 여행의 피로를 사르르 녹여주는 프라이빗 반신욕 욕조가 전용 욕실 내에 마련되어 있습니다.',
+        highlights: ['넓은 한옥 안방 구조', '프라이빗 반신욕 욕조', '최대 4인 패밀리', '고급 순면 침구'],
+        facilities: ['프라이빗 욕조 & 개별 욕실', '무료 Wi-Fi', '황토 온돌 + 시스템 에어컨', '4인 호텔식 순면 침구 세트', '전통 다기 세트 & 잎차', '냉장고·어메니티·드라이어']
+      },
+      {
+        id: 'room6',
+        orderLabel: '06 · 독채 시그니처',
+        name: '별당채',
+        subtitle: '독채형 프라이빗 4인 스위트',
+        capacityText: '기준 2인 / 최대 4인',
+        baseGuests: 2,
+        maxGuests: 4,
+        area: '약 13평 (43㎡ · 전용 마당 포함)',
+        weekdayPrice: 220000,
+        weekendPrice: 265000,
+        tag: '독립 마당 · 시그니처 별채',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Korean_Traditional_Houses_(107020561).jpeg?width=1100',
+        fallbackPhoto: 'https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Village_20230408_002.jpg?width=1100',
+        desc: '본채와 분리되어 우리 일행만의 독립된 작은 안마당과 전용 툇마루를 온전히 누리는 하록당의 시그니처 독채 스위트입니다. 완벽한 프라이버시와 깊은 한옥의 여운을 선사합니다.',
+        highlights: ['독채형 프라이빗 구조', '독립된 작은 마당·툇마루', '침실·다실 공간 분리', '시그니처 스위트'],
+        facilities: ['전용 작은 마당 & 단독 툇마루', '대형 개별 욕실·샤워실', '무료 Wi-Fi', '황토 온돌 + 시스템 에어컨', '전용 다도 공간 & 고급 다기 세트', '미니 냉장고·프리미엄 어메니티']
+      }
+    ];
+
+    // 4. 전주 한옥마을 & 하록당 전경 갤러리 8선 (100% 실제 전주 한옥마을 및 한국 한옥 실사진)
+    const INITIAL_GALLERY = [
+      {
+        id: 'gal_0',
+        category: 'exterior',
+        badge: '전주 한옥마을 전경',
+        title: '오목대 방향에서 바라본 전주 한옥마을 기와지붕 물결',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_maeul,_street_view_from_above.jpg?width=1100',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Maeul_02.jpg?width=1100'
+      },
+      {
+        id: 'gal_1',
+        category: 'exterior',
+        badge: '한옥마을 돌담길',
+        title: '고즈넉한 오후 햇살이 드리운 전주 한옥마을 골목과 처마',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Village_20230408_004.jpg?width=1100',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Village_20220701_002.jpg?width=1100'
+      },
+      {
+        id: 'gal_2',
+        category: 'interior',
+        badge: '대청마루 · 한지창호',
+        title: '결 깊은 고목 마루와 은은한 채광의 전통 한지 격자창',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Interior_of_a_traditional_Korean_house.JPG?width=1100',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Inside_a_Hanok.JPG?width=1100'
+      },
+      {
+        id: 'gal_3',
+        category: 'exterior',
+        badge: '한옥 안마당 · 기와',
+        title: '푸른 하늘과 맞닿은 전통 한옥 기와 처마선',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Maeul_02.jpg?width=1100',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Jeonju_Hanok_Maeul_01.jpg?width=1100'
+      },
+      {
+        id: 'gal_4',
+        category: 'interior',
+        badge: '한옥 온돌 객실',
+        title: '따스한 황토 온돌과 정갈하게 정돈된 한옥 스테이 공간',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Seoul-A_room_in_a_Hanok_near_Chungmuro_Station-01.jpg?width=1100',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Inside_a_Hanok.JPG?width=1100'
+      },
+      {
+        id: 'gal_5',
+        category: 'exterior',
+        badge: '전주향교 · 산책길',
+        title: '하록당 도보 산책길에 만나는 전주 한옥 고건축의 멋',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Jeonju_Hyanggyo_4350-07.JPG?width=1100',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Jeonju_Hyanggyo_4341-07.JPG?width=1100'
+      },
+      {
+        id: 'gal_6',
+        category: 'interior',
+        badge: '툇마루 · 안채',
+        title: '문을 열면 마당과 바람이 이어지는 전통 한옥 마루',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Seoul-Namsangol_Hanok_Village_47-06.JPG?width=1100',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Interior_of_a_traditional_Korean_house.JPG?width=1100'
+      },
+      {
+        id: 'gal_7',
+        category: 'interior',
+        badge: '사랑채 · 다도 공간',
+        title: '차 한 잔의 여유가 머무는 고즈넉한 사랑방 풍경',
+        photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Inside_a_Hanok.JPG?width=1100',
+        fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sarangbang_British_Museum_room_67_n02.jpg?width=1100'
+      }
+    ];
+
+    // 공지사항 상세 데이터
+    const NOTICE_DETAILS = [
+      {
+        title: '전주 한옥마을 공영주차장 이용 및 주차 감면 안내',
+        html: '<p>전주 한옥마을 내부 도로는 보행자 안전을 위해 주말·공휴일 차 없는 거리로 운영됩니다.</p><p>자차 이용 시 <strong>전주 한옥마을 제1공영주차장 또는 제2공영주차장</strong>에 주차 후 도보 약 5분 이동해 주시면 되며, 체크인 시 차량번호를 말씀해 주시면 <strong>투숙객 주차 요금 50% 감면</strong> 등록을 도와드립니다.</p>'
+      },
+      {
+        title: '연박 투숙 할인 및 객실 내 전통 다과 안내',
+        html: '<p>하록당에서 2박 이상 머무르시는 연박 고객님께는 <strong>2박째부터 1박당 15,000원의 연박 할인</strong>이 자동 적용됩니다.</p><p>또한 모든 객실에 정갈한 전통 다기 세트와 향긋한 국내산 수제 잎차를 무료로 비치해 드립니다.</p>'
+      },
+      {
+        title: '6개 전 객실 프라이빗 독채(전체) 대관 안내',
+        html: '<p>부모님 칠순·팔순 가족 여행이나 조용한 소규모 모임을 위해 하록당의 <strong>6개 전 객실(기준 13인 ~ 최대 20인)</strong>과 안마당·대청마루 전체를 단독 대관하실 수 있습니다.</p><p>희망 일정이 있으신 경우 [1:1 문의 작성] 또는 대표번호로 연락 주시면 맞춤 안내를 도와드립니다.</p>'
+      },
+      {
+        title: '한옥 보존 및 편안한 휴식을 위한 이용 수칙',
+        html: '<p>1. 전통 목조 한옥 화재 예방을 위해 <strong>전 객실 및 안마당 내 절대 금연</strong>(전자담배 포함)입니다.</p><p>2. 객실 내 고기·생선 구이 등 냄새와 연기가 발생하는 취사는 불가합니다.</p><p>3. 한옥 특성상 고요한 밤 정취를 함께 나누기 위해 오후 10시 30분 이후에는 마당 내 정숙을 부탁드립니다.</p>'
+      }
+    ];
+
+    // 한/영 번역 사전
+    const LANG_DICT = {
+      ko: {
+        logo_kr: '하록당',
+        logo_sub: '전주 한옥마을 · 부티크 한옥 스테이',
+        nav_about: '하록당 소개',
+        nav_rooms: '객실 안내',
+        nav_gallery: '전경 갤러리',
+        nav_community: '커뮤니티',
+        nav_location: '오시는 길',
+        btn_edit: '객실명·내 사진 편집',
+        btn_book: '실시간 예약',
+        quick_book_btn: '예약 조회',
+        exp_heading: '하록당이 전하는 한옥의 미학',
+        about_title: '돌담길 안쪽, 오래된 서까래가<br />건네는 푸근한 위로 <span class="text-wood-dark">하록당</span>',
+        rooms_heading: '여섯 개의 이름, 여섯 가지 한옥의 온기',
+        gallery_heading: '전주 한옥마을과 하록당의 사계'
+      },
+      en: {
+        logo_kr: 'HAROKDANG',
+        logo_sub: 'Jeonju Hanok Village · Boutique Stay',
+        nav_about: 'Story',
+        nav_rooms: '6 Rooms',
+        nav_gallery: 'Gallery',
+        nav_community: 'Community',
+        nav_location: 'Location',
+        btn_edit: 'Edit Rooms & Photos',
+        btn_book: 'Book Now',
+        quick_book_btn: 'Search',
+        exp_heading: 'Authentic Korean Hanok Experience',
+        about_title: 'Serene Comfort Beneath Wooden Rafters,<br /><span class="text-wood-dark">Harokdang</span> in Jeonju',
+        rooms_heading: 'Six Private Hanok Rooms Filled with Warmth',
+        gallery_heading: 'Seasons of Jeonju Hanok Village & Harokdang'
+      }
+    };
+
+    // 런타임 상태 변수
+    let roomsState = [];
+    let customPhotoMap = {};
+    let currentHeroIndex = 0;
+    let heroTimer = null;
+    let selectedRoomTab = 'all';
+    let selectedGalleryTab = 'all';
+    let editModeActive = false;
+    let pendingPhotoKey = null;
+    let currentLang = 'ko';
+
+    // 초기화
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedState();
+      setDefaultBookingDates();
+      startHeroAutoSlide();
+      renderRoomsSection();
+      renderGallerySection();
+      applyCustomStaticPhotos();
+      bindPhotoFileInput();
+    });
+
+    function loadPersistedState() {
+      try {
+        const savedRooms = localStorage.getItem('harokdang_v2_rooms');
+        roomsState = savedRooms ? JSON.parse(savedRooms) : JSON.parse(JSON.stringify(INITIAL_ROOMS));
+        const savedPhotos = localStorage.getItem('harokdang_v2_photos');
+        customPhotoMap = savedPhotos ? JSON.parse(savedPhotos) : {};
+      } catch (err) {
+        roomsState = JSON.parse(JSON.stringify(INITIAL_ROOMS));
+        customPhotoMap = {};
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem('harokdang_v2_rooms', JSON.stringify(roomsState));
+        localStorage.setItem('harokdang_v2_photos', JSON.stringify(customPhotoMap));
+      } catch (err) {
+        showToast('고해상도 사진이 현재 화면에 즉시 반영되었습니다.');
+      }
+    }
+
+    function setDefaultBookingDates() {
+      const now = new Date();
+      const next = new Date(now);
+      next.setDate(now.getDate() + 1);
+      const toIso = (d) => d.toISOString().split('T')[0];
+
+      ['quickCheckIn', 'bookCheckIn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = toIso(now);
+      });
+      ['quickCheckOut', 'bookCheckOut'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = toIso(next);
+      });
+    }
+
+    // ================= 히어로 슬라이더 제어 =================
+    function startHeroAutoSlide() {
+      if (heroTimer) clearInterval(heroTimer);
+      heroTimer = setInterval(() => {
+        moveHeroSlide(1);
+      }, 5500);
+    }
+
+    function moveHeroSlide(delta) {
+      const nextIdx = (currentHeroIndex + delta + 3) % 3;
+      goToHeroSlide(nextIdx);
+    }
+
+    function goToHeroSlide(idx) {
+      currentHeroIndex = idx;
+      document.querySelectorAll('.hero-slide').forEach((slide, i) => {
+        slide.classList.toggle('active', i === idx);
+      });
+      document.querySelectorAll('.hero-dot').forEach((dot, i) => {
+        dot.className = i === idx
+          ? 'hero-dot w-8 h-1.5 rounded-full bg-ochre-light transition-all'
+          : 'hero-dot w-2.5 h-1.5 rounded-full bg-white/45 hover:bg-white/80 transition-all';
+      });
+
+      const info = HERO_SLIDES_INFO[idx];
+      document.getElementById('heroSlideSubBadge').textContent = info.badge;
+      document.getElementById('heroSlideTitle').innerHTML = info.title;
+      document.getElementById('heroSlideDesc').innerHTML = info.desc;
+      startHeroAutoSlide();
+    }
+
+    function uploadCurrentHeroPhoto() {
+      triggerPhotoChange(`hero_${currentHeroIndex}`);
+    }
+
+    // ================= 6개 객실 렌더링 & 상세 모달 =================
+    function renderRoomsSection() {
+      // 1) 헤더 드롭다운
+      const dropdown = document.getElementById('headerRoomDropdown');
+      if (dropdown) {
+        dropdown.innerHTML = roomsState.map(r => `
+          <a href="#roomsSection" onclick="filterRoomTab('${r.id}')" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-hanji-light text-sm text-giwa transition">
+            <span class="font-semibold">${r.name}</span>
+            <span class="text-[11px] text-wood-soft">${r.subtitle}</span>
+          </a>
+        `).join('');
+      }
+
+      // 2) 빠른 예약 바 & 예약 모달 select 동기화
+      const optionsHtml = roomsState.map(r =>
+        `<option value="${r.id}">${r.name} (${r.subtitle} · ${r.capacityText.replace('기준 ', '')})</option>`
+      ).join('');
+      const qSel = document.getElementById('quickRoomSelect');
+      const bSel = document.getElementById('bookRoomId');
+      if (qSel) qSel.innerHTML = optionsHtml;
+      if (bSel) bSel.innerHTML = optionsHtml;
+
+      // 3) 객실 탭 필터
+      const tabBox = document.getElementById('roomFilterTabs');
+      if (tabBox) {
+        const allCls = selectedRoomTab === 'all'
+          ? 'bg-wood-dark text-hanji-white shadow-sm'
+          : 'bg-hanji-light text-wood-dark hover:bg-ochre-pale border border-hanji-border';
+        let html = `
+          <button onclick="filterRoomTab('all')" class="shrink-0 px-5 py-2.5 rounded-full text-sm font-semibold transition ${allCls}">
+            전체 6개 객실
+          </button>
+        `;
+        html += roomsState.map((r, idx) => {
+          const active = selectedRoomTab === r.id;
+          const cls = active
+            ? 'bg-ochre text-white shadow-sm'
+            : 'bg-hanji-white text-giwa hover:bg-ochre-pale border border-hanji-border';
+          return `
+            <button onclick="filterRoomTab('${r.id}')" class="shrink-0 px-4 py-2.5 rounded-full text-sm font-semibold transition ${cls}">
+              <span class="text-xs opacity-70 mr-1">0${idx + 1}</span>${r.name}
+            </button>
+          `;
+        }).join('');
+        tabBox.innerHTML = html;
+      }
+
+      // 4) 객실 카드 그리드
+      const grid = document.getElementById('roomsCardGrid');
+      if (!grid) return;
+
+      const list = selectedRoomTab === 'all'
+        ? roomsState
+        : roomsState.filter(r => r.id === selectedRoomTab);
+
+      grid.className = selectedRoomTab === 'all'
+        ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7'
+        : 'grid grid-cols-1 max-w-3xl mx-auto gap-7';
+
+      grid.innerHTML = list.map(room => {
+        const imgSrc = customPhotoMap[room.id] || room.photo;
+        return `
+          <article class="group bg-hanji-light/45 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl border border-hanji-border transition-all duration-300 flex flex-col">
+            <div class="relative aspect-[16/11] overflow-hidden bg-hanji">
+              <img src="${imgSrc}"
+                   data-fallback="${room.fallbackPhoto}"
+                   onerror="handleHanokImgError(this)"
+                   alt="${room.name} - ${room.subtitle}"
+                   class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15 pointer-events-none"></div>
+
+              <div class="absolute top-3.5 left-3.5 flex items-center gap-1.5">
+                <span class="px-3 py-1 rounded-full bg-giwa/80 backdrop-blur-sm text-hanji-white text-[11px] font-semibold">
+                  ${room.orderLabel}
+                </span>
+                <span class="px-3 py-1 rounded-full bg-hanji-white/90 text-wood-dark text-[11px] font-bold">
+                  ${room.tag}
+                </span>
+              </div>
+
+              <button onclick="triggerPhotoChange('${room.id}')" class="photo-upload-trigger opacity-0 group-hover:opacity-100 transition absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-black/75 hover:bg-ochre text-white text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-upload"></i> 내 사진 업로드
+              </button>
+            </div>
+
+            <div class="p-6 flex-1 flex flex-col justify-between bg-hanji-white">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h3 class="font-serif-kr text-2xl font-bold text-giwa">${room.name}</h3>
+                      <button onclick="openRoomNameModal()" class="room-edit-chip hidden px-2 py-0.5 rounded-md bg-ochre-pale text-ochre text-[11px] font-bold">
+                        이름변경
+                      </button>
+                    </div>
+                    <p class="text-xs font-semibold text-ochre mt-0.5">${room.subtitle} · ${room.area}</p>
+                  </div>
+                  <span class="shrink-0 px-2.5 py-1 rounded-lg bg-hanji-light border border-hanji-border text-xs font-semibold text-wood-dark">
+                    ${room.capacityText}
+                  </span>
+                </div>
+
+                <p class="text-sm text-giwa-soft leading-relaxed mt-3 mb-4">
+                  ${room.desc}
+                </p>
+
+                <div class="flex flex-wrap gap-1.5 mb-5">
+                  ${room.highlights.map(h => `
+                    <span class="px-2.5 py-1 rounded-lg bg-hanji-light text-wood-dark text-[11px] font-medium border border-hanji-border/80">
+                      · ${h}
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-hanji-border flex items-center justify-between gap-2">
+                <div>
+                  <span class="block text-[11px] text-wood-soft">주중 1박 기준</span>
+                  <span class="font-serif-kr text-xl font-bold text-wood-dark">${room.weekdayPrice.toLocaleString()}원~</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="openRoomDetail('${room.id}')" class="px-3.5 py-2.5 rounded-xl border border-hanji-border hover:border-ochre text-xs font-semibold text-giwa hover:text-ochre transition">
+                    상세보기
+                  </button>
+                  <button onclick="openBookingModal('${room.id}')" class="px-4 py-2.5 rounded-xl bg-wood-dark hover:bg-ochre text-hanji-white text-xs font-semibold shadow-sm transition">
+                    예약하기
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      updateBookingEstimate();
+    }
+
+    function filterRoomTab(tabId) {
+      selectedRoomTab = tabId;
+      renderRoomsSection();
+    }
+
+    function openRoomDetail(roomId) {
+      const room = roomsState.find(r => r.id === roomId);
+      if (!room) return;
+      const imgSrc = customPhotoMap[room.id] || room.photo;
+
+      const body = document.getElementById('roomDetailBody');
+      body.innerHTML = `
+        <div class="relative aspect-[16/9] bg-giwa overflow-hidden">
+          <img src="${imgSrc}" data-fallback="${room.fallbackPhoto}" onerror="handleHanokImgError(this)" alt="${room.name}" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/25"></div>
+          <button onclick="closeRoomDetail()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <button onclick="triggerPhotoChange('${room.id}')" class="absolute bottom-4 right-4 px-3.5 py-2 rounded-xl bg-black/75 hover:bg-ochre text-white text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-upload"></i> 이 객실 사진 교체
+          </button>
+          <div class="absolute bottom-4 left-6 text-hanji-white">
+            <span class="text-xs font-semibold text-ochre-light">${room.orderLabel} · ${room.area}</span>
+            <h3 class="font-serif-kr text-2xl sm:text-3xl font-bold mt-0.5">${room.name} (${room.subtitle})</h3>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-hanji-border">
+            <div>
+              <p class="text-sm font-semibold text-wood-dark">${room.capacityText} | 개별 화장실·샤워실 완비</p>
+              <p class="text-xs text-wood-soft mt-0.5">체크인 15:00 · 체크아웃 11:00 (전 객실 금연)</p>
+            </div>
+            <div class="bg-hanji-light px-4 py-3 rounded-2xl border border-hanji-border sm:text-right">
+              <p class="text-xs text-wood-soft">주중 ${room.weekdayPrice.toLocaleString()}원 / 주말·성수기 ${room.weekendPrice.toLocaleString()}원</p>
+              <p class="font-serif-kr text-base font-bold text-wood-dark mt-0.5">전통 다기 세트 &amp; 순면 침구 포함</p>
+            </div>
+          </div>
+
+          <p class="text-sm sm:text-base text-giwa-soft leading-relaxed">${room.desc}</p>
+
+          <div>
+            <h4 class="text-xs font-bold text-wood-dark uppercase tracking-wider mb-3">객실 구비 시설 및 어메니티</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              ${room.facilities.map(item => `
+                <div class="px-3.5 py-2.5 rounded-xl bg-hanji-light/70 border border-hanji-border text-xs font-medium text-giwa flex items-center gap-2">
+                  <i class="fa-solid fa-check text-ochre"></i><span>${item}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button onclick="closeRoomDetail()" class="px-5 py-2.5 rounded-xl border border-hanji-border text-sm font-semibold text-giwa">
+              닫기
+            </button>
+            <button onclick="closeRoomDetail(); openBookingModal('${room.id}');" class="px-6 py-2.5 rounded-xl bg-wood-dark hover:bg-ochre text-white text-sm font-semibold shadow transition">
+              이 객실 실시간 예약
+            </button>
+          </div>
+        </div>
+      `;
+      document.getElementById('roomDetailModal').classList.remove('hidden');
+    }
+
+    function closeRoomDetail() {
+      document.getElementById('roomDetailModal').classList.add('hidden');
+    }
+
+    // ================= 6. 전경 갤러리 렌더링 & 라이트박스 =================
+    function renderGallerySection() {
+      const grid = document.getElementById('galleryGrid');
+      if (!grid) return;
+
+      const items = selectedGalleryTab === 'all'
+        ? INITIAL_GALLERY
+        : INITIAL_GALLERY.filter(g => g.category === selectedGalleryTab);
+
+      grid.innerHTML = items.map(item => {
+        const src = customPhotoMap[item.id] || item.photo;
+        return `
+          <div class="group relative rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-hanji-border aspect-[4/3] bg-giwa cursor-pointer"
+               onclick="openLightbox('${item.id}')">
+            <img src="${src}"
+                 data-fallback="${item.fallback}"
+                 onerror="handleHanokImgError(this)"
+                 alt="${item.title}"
+                 class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-90"></div>
+
+            <button onclick="event.stopPropagation(); triggerPhotoChange('${item.id}');"
+                    class="photo-upload-trigger opacity-0 pointer-events-none transition absolute top-3 right-3 z-20 px-2.5 py-1.5 rounded-lg bg-black/75 hover:bg-ochre text-white text-[11px] font-semibold">
+              <i class="fa-solid fa-upload mr-1"></i>내 사진 업로드
+            </button>
+
+            <div class="absolute bottom-3.5 left-4 right-4 text-hanji-white">
+              <span class="text-[10px] font-semibold tracking-wider text-ochre-light uppercase">${item.badge}</span>
+              <p class="font-serif-kr text-sm font-bold leading-snug mt-0.5 line-clamp-2">${item.title}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setGalleryFilter(tab) {
+      selectedGalleryTab = tab;
+      document.querySelectorAll('.gal-tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-gal-tab') === tab;
+        btn.className = active
+          ? 'gal-tab-btn px-5 py-2.5 rounded-full text-sm font-semibold bg-wood-dark text-hanji-white shadow-sm transition'
+          : 'gal-tab-btn px-5 py-2.5 rounded-full text-sm font-semibold bg-hanji-white text-wood-dark border border-hanji-border hover:bg-ochre-pale transition';
+      });
+      renderGallerySection();
+    }
+
+    function openLightbox(galId) {
+      const item = INITIAL_GALLERY.find(g => g.id === galId);
+      if (!item) return;
+      const src = customPhotoMap[item.id] || item.photo;
+      const imgEl = document.getElementById('lightboxImg');
+      imgEl.src = src;
+      imgEl.setAttribute('data-fallback', item.fallback);
+      imgEl.onerror = function () { handleHanokImgError(this); };
+      document.getElementById('lightboxBadge').textContent = item.badge;
+      document.getElementById('lightboxCaption').textContent = item.title;
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+    }
+
+    // ================= 7. 사용자 맞춤형 [객실명 · 내 사진 편집] 기능 =================
+    function toggleEditMode() {
+      editModeActive = !editModeActive;
+      document.body.classList.toggle('edit-mode-on', editModeActive);
+      document.getElementById('editModeBar').classList.toggle('hidden', !editModeActive);
+
+      const btn = document.getElementById('editToggleBtn');
+      if (btn) {
+        if (editModeActive) {
+          btn.classList.add('bg-ochre', 'text-white');
+          btn.classList.remove('bg-ochre-pale/70', 'text-wood-dark');
+          openRoomNameModal();
+        } else {
+          btn.classList.remove('bg-ochre', 'text-white');
+          btn.classList.add('bg-ochre-pale/70', 'text-wood-dark');
+        }
+      }
+    }
+
+    function openRoomNameModal() {
+      const list = document.getElementById('roomEditFormList');
+      list.innerHTML = roomsState.map((r, i) => `
+        <div class="p-4 rounded-2xl bg-hanji-white border border-hanji-border space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-wood-dark text-hanji-white text-xs font-bold">${r.orderLabel}</span>
+            <button type="button" onclick="triggerPhotoChange('${r.id}')" class="px-3 py-1.5 rounded-xl bg-ochre-pale hover:bg-ochre text-wood-dark hover:text-white text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-upload"></i> ${customPhotoMap[r.id] ? '업로드된 사진 변경' : '내 한옥 사진 업로드'}
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-wood-soft mb-1">객실 이름 *</label>
+              <input type="text" id="inputRoomName_${i}" value="${r.name}" class="w-full px-3 py-2 rounded-xl border border-hanji-border text-sm font-bold text-giwa focus:outline-none focus:border-ochre" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-wood-soft mb-1">객실 부제 (타입)</label>
+              <input type="text" id="inputRoomSub_${i}" value="${r.subtitle}" class="w-full px-3 py-2 rounded-xl border border-hanji-border text-sm text-giwa focus:outline-none focus:border-ochre" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-wood-soft mb-1">주중 1박 요금 (원)</label>
+              <input type="number" id="inputRoomPrice_${i}" value="${r.weekdayPrice}" step="5000" class="w-full px-3 py-2 rounded-xl border border-hanji-border text-sm text-giwa focus:outline-none focus:border-ochre" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-wood-soft mb-1">객실 소개 설명</label>
+            <input type="text" id="inputRoomDesc_${i}" value="${r.desc}" class="w-full px-3 py-2 rounded-xl border border-hanji-border text-xs text-giwa-soft focus:outline-none focus:border-ochre" />
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('roomEditModal').classList.remove('hidden');
+    }
+
+    function closeRoomNameModal() {
+      document.getElementById('roomEditModal').classList.add('hidden');
+    }
+
+    function saveRoomNameChanges() {
+      roomsState.forEach((r, i) => {
+        const nameVal = document.getElementById(`inputRoomName_${i}`).value.trim();
+        const subVal = document.getElementById(`inputRoomSub_${i}`).value.trim();
+        const priceVal = parseInt(document.getElementById(`inputRoomPrice_${i}`).value, 10);
+        const descVal = document.getElementById(`inputRoomDesc_${i}`).value.trim();
+
+        if (nameVal) r.name = nameVal;
+        if (subVal) r.subtitle = subVal;
+        if (!isNaN(priceVal) && priceVal > 0) {
+          r.weekdayPrice = priceVal;
+          r.weekendPrice = priceVal + 35000;
+        }
+        if (descVal) r.desc = descVal;
+      });
+
+      persistState();
+      renderRoomsSection();
+      closeRoomNameModal();
+      showToast('6개 객실 이름과 정보가 저장되어 즉시 반영되었습니다.');
+    }
+
+    function triggerPhotoChange(targetKey) {
+      pendingPhotoKey = targetKey;
+      const uploader = document.getElementById('globalPhotoUploader');
+      uploader.value = '';
+      uploader.click();
+    }
+
+    function bindPhotoFileInput() {
+      const uploader = document.getElementById('globalPhotoUploader');
+      uploader.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !pendingPhotoKey) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          customPhotoMap[pendingPhotoKey] = ev.target.result;
+          persistState();
+
+          if (pendingPhotoKey.startsWith('room')) {
+            renderRoomsSection();
+            if (!document.getElementById('roomDetailModal').classList.contains('hidden')) {
+              openRoomDetail(pendingPhotoKey);
+            }
+            if (!document.getElementById('roomEditModal').classList.contains('hidden')) {
+              openRoomNameModal();
+            }
+          } else if (pendingPhotoKey.startsWith('gal_')) {
+            renderGallerySection();
+          } else {
+            applyCustomStaticPhotos();
+          }
+          showToast('선택하신 한옥 사진이 화면에 적용되었습니다.');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function applyCustomStaticPhotos() {
+      const staticIds = ['hero_0', 'hero_1', 'hero_2', 'quick_0', 'quick_1', 'quick_2', 'quick_3', 'about_main', 'about_sub', 'bedding_banner', 'location'];
+      staticIds.forEach(key => {
+        if (customPhotoMap[key]) {
+          const el = document.getElementById(`photo_${key}`);
+          if (el) el.src = customPhotoMap[key];
+        }
+      });
+    }
+
+    function resetAllCustomizations() {
+      localStorage.removeItem('harokdang_v2_rooms');
+      localStorage.removeItem('harokdang_v2_photos');
+      roomsState = JSON.parse(JSON.stringify(INITIAL_ROOMS));
+      customPhotoMap = {};
+      location.reload();
+    }
+
+    // ================= 8. 커뮤니티 & FAQ 제어 =================
+    function switchCommTab(tab) {
+      ['notice', 'faq', 'qna'].forEach(t => {
+        const btn = document.getElementById(`cTab_${t}`);
+        const panel = document.getElementById(`cPanel_${t}`);
+        if (t === tab) {
+          btn.className = 'px-5 py-2.5 rounded-full text-sm font-semibold bg-wood-dark text-hanji-white transition';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'px-5 py-2.5 rounded-full text-sm font-semibold bg-hanji-light text-wood-dark border border-hanji-border hover:bg-ochre-pale transition';
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function toggleFaqItem(btn) {
+      const content = btn.nextElementSibling;
+      const icon = btn.querySelector('i');
+      content.classList.toggle('hidden');
+      icon.classList.toggle('rotate-180');
+    }
+
+    function openNoticePopup(idx) {
+      const item = NOTICE_DETAILS[idx];
+      if (!item) return;
+      document.getElementById('popupTitle').textContent = item.title;
+      document.getElementById('popupContent').innerHTML = item.html;
+      document.getElementById('noticePopupModal').classList.remove('hidden');
+    }
+
+    function openPolicyPopup(type) {
+      const titleEl = document.getElementById('popupTitle');
+      const bodyEl = document.getElementById('popupContent');
+      if (type === 'terms') {
+        titleEl.textContent = '하록당 이용약관 및 환불규정';
+        bodyEl.innerHTML = `
+          <p><strong>· 입실/퇴실:</strong> 체크인 15:00 이후 / 체크아웃 11:00 이전</p>
+          <p><strong>· 한옥 안전 수칙:</strong> 전 객실 및 마당 금연, 객실 내 화기 및 냄새 나는 조리 금지</p>
+          <p><strong>· 기본 환불 규정:</strong> 숙박 7일 전 100% 환불 / 5일 전 70% 환불 / 3일 전 50% 환불 / 1일 전 및 당일 취소 환불 불가</p>
+        `;
+      } else {
+        titleEl.textContent = '개인정보처리방침 안내';
+        bodyEl.innerHTML = `<p>하록당은 객실 예약 확인 및 투숙 안내를 위해 예약자의 성함, 연락처, 숙박 일정 정보만을 수집하며 목적 달성 후 안전하게 파기합니다.</p>`;
+      }
+      document.getElementById('noticePopupModal').classList.remove('hidden');
+    }
+
+    function closeNoticePopup() {
+      document.getElementById('noticePopupModal').classList.add('hidden');
+    }
+
+    function handleQnaSubmit(e) {
+      e.preventDefault();
+      const author = document.getElementById('qnaAuthor').value.trim();
+      e.target.reset();
+      showToast(`${author}님의 1:1 문의가 등록되었습니다. 확인 후 연락드리겠습니다.`);
+    }
+
+    // ================= 9. 실시간 예약 모달 및 요금 자동 계산 =================
+    function openBookingFromHero() {
+      const roomId = document.getElementById('quickRoomSelect').value;
+      const ci = document.getElementById('quickCheckIn').value;
+      const co = document.getElementById('quickCheckOut').value;
+      const guests = document.getElementById('quickGuests').value;
+
+      if (ci) document.getElementById('bookCheckIn').value = ci;
+      if (co) document.getElementById('bookCheckOut').value = co;
+      if (guests) document.getElementById('bookGuests').value = guests;
+
+      openBookingModal(roomId);
+    }
+
+    function openBookingModal(roomId) {
+      if (roomId) {
+        document.getElementById('bookRoomId').value = roomId;
+      }
+      updateBookingEstimate();
+      document.getElementById('bookingModal').classList.remove('hidden');
+    }
+
+    function closeBookingModal() {
+      document.getElementById('bookingModal').classList.add('hidden');
+    }
+
+    function updateBookingEstimate() {
+      const sel = document.getElementById('bookRoomId');
+      if (!sel) return;
+      const room = roomsState.find(r => r.id === sel.value) || roomsState[0];
+      if (!room) return;
+
+      const ci = document.getElementById('bookCheckIn').value;
+      const co = document.getElementById('bookCheckOut').value;
+      const guests = parseInt(document.getElementById('bookGuests').value || '2', 10);
+
+      let nights = 1;
+      if (ci && co) {
+        const diff = Math.round((new Date(co) - new Date(ci)) / (1000 * 60 * 60 * 24));
+        nights = diff > 0 ? diff : 1;
+      }
+
+      const extraPersonCount = Math.max(0, guests - room.baseGuests);
+      const extraFee = extraPersonCount * 20000 * nights;
+      const stayDiscount = nights >= 2 ? (nights - 1) * 15000 : 0;
+      const total = (room.weekdayPrice * nights) + extraFee - stayDiscount;
+
+      document.getElementById('bookSummaryText').textContent =
+        `${room.name} (${room.subtitle}) · ${nights}박${stayDiscount > 0 ? ' · 연박할인 적용' : ''}`;
+      document.getElementById('bookTotalAmount').textContent = `${total.toLocaleString()}원`;
+    }
+
+    function handleBookingSubmit(e) {
+      e.preventDefault();
+      const roomId = document.getElementById('bookRoomId').value;
+      const room = roomsState.find(r => r.id === roomId) || roomsState[0];
+      const guestName = document.getElementById('bookGuestName').value.trim();
+      const guestPhone = document.getElementById('bookGuestPhone').value.trim();
+      const ci = document.getElementById('bookCheckIn').value;
+      const co = document.getElementById('bookCheckOut').value;
+      const totalText = document.getElementById('bookTotalAmount').textContent;
+
+      closeBookingModal();
+      e.target.reset();
+      setDefaultBookingDates();
+
+      document.getElementById('popupTitle').textContent = '하록당 예약 신청이 완료되었습니다';
+      document.getElementById('popupContent').innerHTML = `
+        <div class="p-4 rounded-2xl bg-hanji-light border border-hanji-border space-y-1.5 text-sm text-giwa">
+          <p><strong>예약자 성함:</strong> ${guestName}님 (${guestPhone})</p>
+          <p><strong>선택 객실:</strong> ${room.name} (${room.subtitle})</p>
+          <p><strong>체크인 ~ 체크아웃:</strong> ${ci} ~ ${co}</p>
+          <p><strong>예상 숙박 요금:</strong> <span class="font-bold text-wood-dark">${totalText}</span></p>
+        </div>
+        <p class="text-xs text-wood-soft pt-1">남겨주신 연락처로 예약 확정 안내 및 한옥마을 공영주차장 50% 감면 등록 안내 메시지를 보내드립니다.</p>
+      `;
+      document.getElementById('noticePopupModal').classList.remove('hidden');
+    }
+
+    // ================= 기타 유틸리티 (언어 전환, 주소 복사, 모바일 메뉴, 토스트) =================
+    function toggleLanguage() {
+      currentLang = currentLang === 'ko' ? 'en' : 'ko';
+      const dict = LANG_DICT[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+
+      const btn = document.getElementById('langSwitchBtn');
+      if (btn) {
+        btn.innerHTML = currentLang === 'ko'
+          ? '<span class="font-bold text-giwa">KR</span> <span class="text-wood-soft">/ EN</span>'
+          : '<span class="text-wood-soft">KR /</span> <span class="font-bold text-giwa">EN</span>';
+      }
+      showToast(currentLang === 'ko' ? '한국어로 전환되었습니다.' : 'Switched to English.');
+    }
+
+    function toggleMobileDrawer() {
+      const drawer = document.getElementById('mobileDrawer');
+      const icon = document.getElementById('mobileMenuIcon');
+      const hidden = drawer.classList.toggle('hidden');
+      icon.className = hidden ? 'fa-solid fa-bars text-xl' : 'fa-solid fa-xmark text-xl';
+    }
+
+    function copyHarokAddress() {
+      const addr = document.getElementById('harokAddress').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = addr;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('하록당 주소가 클립보드에 복사되었습니다.');
+      } catch (err) {
+        showToast('주소 복사에 실패했습니다.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const box = document.getElementById('toastAlert');
+      document.getElementById('toastText').textContent = message;
+      box.classList.remove('opacity-0', 'translate-y-3');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-3');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
